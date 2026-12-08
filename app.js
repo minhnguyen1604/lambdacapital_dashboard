@@ -7,28 +7,29 @@ const FTMO_10K_TRADES = [{"id":151874883,"date":"2026-07-23","symbol":"USDJPY","
 const THE5ERS_5K_TRADES = [{"id":578431850,"date":"2026-07-23","symbol":"USDJPY","direction":"BUY","amount":69.27,"rr":5.0,"duration":242038},{"id":578430406,"date":"2026-07-23","symbol":"USDJPY","direction":"BUY","amount":34.53,"rr":5.0,"duration":242367},{"id":577373724,"date":"2026-07-17","symbol":"USDJPY","direction":"BUY","amount":-5.0,"rr":0.5,"duration":83205},{"id":575333341,"date":"2026-07-14","symbol":"XAUUSD","direction":"SELL","amount":25.71,"rr":5.0,"duration":114044},{"id":571621346,"date":"2026-07-03","symbol":"BTCUSD","direction":"BUY","amount":36.13,"rr":2.1,"duration":119211},{"id":570774840,"date":"2026-07-01","symbol":"BTCUSD","direction":"SELL","amount":1.42,"rr":5.0,"duration":41485},{"id":570080566,"date":"2026-06-30","symbol":"USDJPY","direction":"BUY","amount":94.4,"rr":5.0,"duration":106749},{"id":567914076,"date":"2026-06-25","symbol":"GBPUSD","direction":"SELL","amount":20.34,"rr":5.0,"duration":177552},{"id":564054325,"date":"2026-06-12","symbol":"BTCUSD","direction":"BUY","amount":0.12,"rr":2.9,"duration":27516},{"id":558683680,"date":"2026-06-01","symbol":"BTCUSD","direction":"SELL","amount":109.41,"rr":5.0,"duration":42710},{"id":556739855,"date":"2026-05-27","symbol":"XAUUSD","direction":"SELL","amount":105.68,"rr":5.0,"duration":90946},{"id":555699838,"date":"2026-05-22","symbol":"XAUUSD","direction":"SELL","amount":-7.84,"rr":2.8,"duration":16325},{"id":551783689,"date":"2026-05-15","symbol":"XAUUSD","direction":"SELL","amount":99.58,"rr":5.0,"duration":91985},{"id":548820976,"date":"2026-05-07","symbol":"GBPUSD","direction":"BUY","amount":-26.25,"rr":2.1,"duration":1462},{"id":548652332,"date":"2026-05-07","symbol":"GBPUSD","direction":"SELL","amount":-25.75,"rr":2.2,"duration":2402},{"id":548565171,"date":"2026-05-07","symbol":"GBPUSD","direction":"BUY","amount":-15.5,"rr":2.1,"duration":17122},{"id":547608386,"date":"2026-05-05","symbol":"GBPUSD","direction":"BUY","amount":50.92,"rr":2.4,"duration":9608},{"id":547562795,"date":"2026-05-05","symbol":"GBPUSD","direction":"SELL","amount":-36.25,"rr":1.0,"duration":889},{"id":547306389,"date":"2026-05-05","symbol":"GBPUSD","direction":"SELL","amount":-26.25,"rr":2.2,"duration":9099},{"id":546271714,"date":"2026-05-01","symbol":"GBPUSD","direction":"BUY","amount":0.5,"rr":5.0,"duration":2670},{"id":546052592,"date":"2026-05-01","symbol":"GBPUSD","direction":"BUY","amount":-0.78,"rr":5.0,"duration":5867},{"id":544590519,"date":"2026-04-29","symbol":"GBPUSD","direction":"SELL","amount":13.57,"rr":5.0,"duration":14915},{"id":543145076,"date":"2026-04-24","symbol":"GBPUSD","direction":"BUY","amount":50.82,"rr":5.0,"duration":11276},{"id":542667497,"date":"2026-04-24","symbol":"GBPUSD","direction":"SELL","amount":-42.42,"rr":2.2,"duration":68302},{"id":542339296,"date":"2026-04-23","symbol":"GBPUSD","direction":"SELL","amount":-48.32,"rr":2.4,"duration":13702},{"id":541841188,"date":"2026-04-22","symbol":"USDJPY","direction":"SELL","amount":-29.53,"rr":2.4,"duration":3524},{"id":541788354,"date":"2026-04-22","symbol":"USDJPY","direction":"BUY","amount":-49.79,"rr":2.1,"duration":2342},{"id":541588588,"date":"2026-04-22","symbol":"GBPUSD","direction":"BUY","amount":-37.38,"rr":2.2,"duration":24240},{"id":540767869,"date":"2026-04-21","symbol":"USDJPY","direction":"BUY","amount":90.84,"rr":4.5,"duration":60277},{"id":539042925,"date":"2026-04-17","symbol":"XAUUSD","direction":"SELL","amount":-36.71,"rr":2.0,"duration":38210},{"id":538269689,"date":"2026-04-16","symbol":"USDJPY","direction":"SELL","amount":-28.09,"rr":2.2,"duration":21192},{"id":537917737,"date":"2026-04-16","symbol":"EURUSD","direction":"BUY","amount":-0.26,"rr":2.2,"duration":63236},{"id":534838134,"date":"2026-04-10","symbol":"XAUUSD","direction":"BUY","amount":-0.57,"rr":2.9,"duration":48652},{"id":534830722,"date":"2026-04-10","symbol":"GBPUSD","direction":"BUY","amount":3.48,"rr":1.9,"duration":49184},{"id":533060862,"date":"2026-04-07","symbol":"USDJPY","direction":"BUY","amount":0.74,"rr":5.0,"duration":45125},{"id":530726573,"date":"2026-04-01","symbol":"GBPUSD","direction":"BUY","amount":96.04,"rr":3.7,"duration":23625},{"id":527451809,"date":"2026-03-27","symbol":"USDJPY","direction":"BUY","amount":23.62,"rr":2.1,"duration":119446},{"id":526871284,"date":"2026-03-25","symbol":"USDJPY","direction":"SELL","amount":-49.75,"rr":1.0,"duration":24413},{"id":526761357,"date":"2026-03-24","symbol":"XAUUSD","direction":"BUY","amount":-33.14,"rr":0.5,"duration":1398},{"id":526690393,"date":"2026-03-24","symbol":"USDJPY","direction":"SELL","amount":-22.27,"rr":2.3,"duration":3365},{"id":526561993,"date":"2026-03-24","symbol":"USDJPY","direction":"BUY","amount":-21.08,"rr":2.6,"duration":4967},{"id":526331476,"date":"2026-03-24","symbol":"XAUUSD","direction":"BUY","amount":-46.43,"rr":1.9,"duration":20341},{"id":525626071,"date":"2026-03-23","symbol":"BTCUSD","direction":"SELL","amount":-30.9,"rr":2.1,"duration":19566},{"id":525561489,"date":"2026-03-23","symbol":"GBPUSD","direction":"SELL","amount":-50.08,"rr":2.1,"duration":4146},{"id":523054097,"date":"2026-03-18","symbol":"XAUUSD","direction":"SELL","amount":1.92,"rr":0.5,"duration":8976},{"id":522863384,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-5.41,"rr":4.6,"duration":5461},{"id":522611661,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-17.24,"rr":4.5,"duration":12908},{"id":522533201,"date":"2026-03-17","symbol":"USDJPY","direction":"SELL","amount":91.98,"rr":5.0,"duration":21656},{"id":522512959,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-27.8,"rr":3.7,"duration":1987},{"id":522512351,"date":"2026-03-17","symbol":"USDJPY","direction":"SELL","amount":-0.14,"rr":2.0,"duration":10},{"id":522420340,"date":"2026-03-17","symbol":"XAUUSD","direction":"BUY","amount":-24.51,"rr":2.5,"duration":10240},{"id":520953974,"date":"2026-03-13","symbol":"GBPUSD","direction":"SELL","amount":0.96,"rr":2.0,"duration":1886},{"id":520953936,"date":"2026-03-13","symbol":"USDJPY","direction":"SELL","amount":-1.34,"rr":2.0,"duration":5},{"id":520805818,"date":"2026-03-12","symbol":"USDJPY","direction":"SELL","amount":-31.83,"rr":1.7,"duration":5118},{"id":520339084,"date":"2026-03-12","symbol":"XAUUSD","direction":"BUY","amount":6.69,"rr":2.4,"duration":15376},{"id":520031710,"date":"2026-03-12","symbol":"XAUUSD","direction":"SELL","amount":8.29,"rr":2.7,"duration":50329},{"id":519833824,"date":"2026-03-11","symbol":"GBPUSD","direction":"SELL","amount":-27.9,"rr":2.6,"duration":3542},{"id":518763951,"date":"2026-03-11","symbol":"XAUUSD","direction":"BUY","amount":17.64,"rr":5.0,"duration":119273},{"id":517162826,"date":"2026-03-06","symbol":"GBPUSD","direction":"BUY","amount":-6.3,"rr":2.2,"duration":25410},{"id":516790530,"date":"2026-03-06","symbol":"XAUUSD","direction":"SELL","amount":2.82,"rr":5.0,"duration":43627},{"id":513990885,"date":"2026-03-02","symbol":"USDJPY","direction":"BUY","amount":59.17,"rr":5.0,"duration":15949},{"id":512802489,"date":"2026-02-27","symbol":"XAUUSD","direction":"BUY","amount":-17.57,"rr":5.0,"duration":29222},{"id":511820582,"date":"2026-02-26","symbol":"GBPUSD","direction":"BUY","amount":1.86,"rr":5.0,"duration":57797},{"id":511431400,"date":"2026-02-25","symbol":"USDJPY","direction":"BUY","amount":66.35,"rr":4.8,"duration":10526},{"id":510717298,"date":"2026-02-24","symbol":"NAS100","direction":"SELL","amount":-8.4,"rr":0.5,"duration":11760},{"id":510556609,"date":"2026-02-24","symbol":"GBPUSD","direction":"SELL","amount":-5.4,"rr":2.2,"duration":35434},{"id":510352989,"date":"2026-02-24","symbol":"NAS100","direction":"SELL","amount":-13.35,"rr":2.1,"duration":35552},{"id":509032781,"date":"2026-02-20","symbol":"XAUUSD","direction":"BUY","amount":5.09,"rr":2.8,"duration":17534},{"id":507553179,"date":"2026-02-18","symbol":"USDJPY","direction":"BUY","amount":49.27,"rr":5.0,"duration":49744},{"id":507362031,"date":"2026-02-17","symbol":"USDJPY","direction":"BUY","amount":-39.59,"rr":1.0,"duration":12031},{"id":506990353,"date":"2026-02-17","symbol":"USDJPY","direction":"SELL","amount":-39.27,"rr":2.1,"duration":16470},{"id":506627416,"date":"2026-02-17","symbol":"XAUUSD","direction":"SELL","amount":102.34,"rr":5.0,"duration":48883},{"id":506521065,"date":"2026-02-17","symbol":"EURUSD","direction":"SELL","amount":9.96,"rr":5.0,"duration":71487},{"id":506452026,"date":"2026-02-16","symbol":"GBPUSD","direction":"BUY","amount":-3.44,"rr":3.3,"duration":2706},{"id":506433646,"date":"2026-02-16","symbol":"USDJPY","direction":"BUY","amount":-0.89,"rr":0.5,"duration":1628},{"id":506369221,"date":"2026-02-16","symbol":"GBPUSD","direction":"BUY","amount":-14.08,"rr":3.8,"duration":12629},{"id":506290155,"date":"2026-02-16","symbol":"XAUUSD","direction":"SELL","amount":-39.9,"rr":2.5,"duration":14437},{"id":505547150,"date":"2026-02-13","symbol":"EURUSD","direction":"SELL","amount":0.17,"rr":2.4,"duration":19219},{"id":504036585,"date":"2026-02-11","symbol":"EURUSD","direction":"BUY","amount":-0.48,"rr":0.5,"duration":5915},{"id":503978267,"date":"2026-02-11","symbol":"XAUUSD","direction":"BUY","amount":-39.74,"rr":4.7,"duration":23014},{"id":503929125,"date":"2026-02-11","symbol":"EURUSD","direction":"BUY","amount":-1.76,"rr":2.6,"duration":5607},{"id":503851131,"date":"2026-02-11","symbol":"XAUUSD","direction":"BUY","amount":-9.23,"rr":0.5,"duration":11115},{"id":502747234,"date":"2026-02-09","symbol":"XAUUSD","direction":"BUY","amount":-0.78,"rr":5.0,"duration":30365},{"id":502266605,"date":"2026-02-09","symbol":"USDJPY","direction":"SELL","amount":1.3,"rr":5.0,"duration":23185},{"id":501687813,"date":"2026-02-09","symbol":"XAUUSD","direction":"BUY","amount":99.21,"rr":5.0,"duration":224446},{"id":501658819,"date":"2026-02-06","symbol":"USDJPY","direction":"BUY","amount":-0.03,"rr":5.0,"duration":8915},{"id":501623249,"date":"2026-02-06","symbol":"EURUSD","direction":"BUY","amount":-6.36,"rr":2.4,"duration":2189},{"id":501593199,"date":"2026-02-06","symbol":"USDJPY","direction":"BUY","amount":3.72,"rr":3.2,"duration":5470},{"id":501391807,"date":"2026-02-06","symbol":"USDJPY","direction":"SELL","amount":-29.73,"rr":2.4,"duration":25790},{"id":501319889,"date":"2026-02-06","symbol":"EURUSD","direction":"SELL","amount":-7.67,"rr":0.5,"duration":7086},{"id":500754421,"date":"2026-02-05","symbol":"XAUUSD","direction":"SELL","amount":-16.65,"rr":2.9,"duration":1258},{"id":500736306,"date":"2026-02-05","symbol":"EURUSD","direction":"SELL","amount":-7.84,"rr":2.6,"duration":1818},{"id":500311183,"date":"2026-02-05","symbol":"EURUSD","direction":"SELL","amount":0.62,"rr":5.0,"duration":55932},{"id":499738707,"date":"2026-02-04","symbol":"GBPUSD","direction":"BUY","amount":5.4,"rr":5.0,"duration":30122},{"id":499492443,"date":"2026-02-04","symbol":"GBPUSD","direction":"BUY","amount":0.35,"rr":3.0,"duration":43418},{"id":492169306,"date":"2026-01-22","symbol":"USDJPY","direction":"BUY","amount":2.52,"rr":5.0,"duration":51296},{"id":490440869,"date":"2026-01-20","symbol":"GBPUSD","direction":"BUY","amount":72.67,"rr":4.2,"duration":21705},{"id":490435491,"date":"2026-01-20","symbol":"USDJPY","direction":"BUY","amount":-29.96,"rr":2.4,"duration":450},{"id":490386395,"date":"2026-01-20","symbol":"USDJPY","direction":"BUY","amount":-33.29,"rr":3.0,"duration":4163},{"id":489264509,"date":"2026-01-16","symbol":"XAUUSD","direction":"BUY","amount":-32.52,"rr":2.6,"duration":4468},{"id":488976725,"date":"2026-01-16","symbol":"USDJPY","direction":"SELL","amount":-21.49,"rr":3.0,"duration":1766},{"id":488377434,"date":"2026-01-15","symbol":"USDJPY","direction":"BUY","amount":-29.07,"rr":3.3,"duration":957},{"id":488305510,"date":"2026-01-15","symbol":"USDJPY","direction":"BUY","amount":-24.69,"rr":2.6,"duration":1632},{"id":488207679,"date":"2026-01-15","symbol":"GBPUSD","direction":"SELL","amount":1.47,"rr":2.8,"duration":4077},{"id":486938954,"date":"2026-01-13","symbol":"GBPUSD","direction":"SELL","amount":53.89,"rr":5.0,"duration":4222},{"id":486622695,"date":"2026-01-13","symbol":"XAUUSD","direction":"BUY","amount":-20.18,"rr":2.7,"duration":2927},{"id":486494420,"date":"2026-01-13","symbol":"GBPUSD","direction":"SELL","amount":-2.61,"rr":2.2,"duration":543},{"id":486415409,"date":"2026-01-13","symbol":"XAUUSD","direction":"BUY","amount":-6.9,"rr":2.8,"duration":8547},{"id":486344222,"date":"2026-01-13","symbol":"USDJPY","direction":"BUY","amount":70.25,"rr":5.0,"duration":6462},{"id":484936606,"date":"2026-01-09","symbol":"XAUUSD","direction":"SELL","amount":-10.9,"rr":2.7,"duration":2220},{"id":484817787,"date":"2026-01-09","symbol":"XAUUSD","direction":"SELL","amount":-24.96,"rr":1.0,"duration":1530},{"id":484793628,"date":"2026-01-09","symbol":"GBPUSD","direction":"SELL","amount":14.2,"rr":5.0,"duration":17780},{"id":484793020,"date":"2026-01-09","symbol":"XAUUSD","direction":"BUY","amount":-23.97,"rr":2.5,"duration":2151},{"id":484750083,"date":"2026-01-09","symbol":"XAUUSD","direction":"BUY","amount":-23.95,"rr":5.0,"duration":3581},{"id":484692180,"date":"2026-01-09","symbol":"XAUUSD","direction":"BUY","amount":-21.9,"rr":3.0,"duration":1234},{"id":484671884,"date":"2026-01-09","symbol":"NAS100","direction":"SELL","amount":2.3,"rr":5.0,"duration":3294},{"id":484653312,"date":"2026-01-09","symbol":"XAUUSD","direction":"BUY","amount":-25.85,"rr":2.6,"duration":472},{"id":483959922,"date":"2026-01-08","symbol":"XAUUSD","direction":"SELL","amount":1.05,"rr":5.0,"duration":2280},{"id":483760688,"date":"2026-01-08","symbol":"USDJPY","direction":"BUY","amount":-27.75,"rr":4.1,"duration":6354},{"id":482972606,"date":"2026-01-07","symbol":"USDJPY","direction":"SELL","amount":4.59,"rr":5.0,"duration":16838},{"id":479196017,"date":"2025-12-30","symbol":"GBPUSD","direction":"BUY","amount":0.9,"rr":5.0,"duration":23756},{"id":478784456,"date":"2025-12-29","symbol":"GBPUSD","direction":"SELL","amount":-24.08,"rr":2.1,"duration":4348},{"id":475555006,"date":"2025-12-19","symbol":"GBPUSD","direction":"SELL","amount":1.2,"rr":5.0,"duration":8739},{"id":474614796,"date":"2025-12-17","symbol":"XAUUSD","direction":"BUY","amount":61.02,"rr":5.0,"duration":2748},{"id":474298224,"date":"2025-12-17","symbol":"USDJPY","direction":"SELL","amount":-28.58,"rr":2.6,"duration":5208},{"id":473217581,"date":"2025-12-15","symbol":"GBPUSD","direction":"BUY","amount":28.8,"rr":5.0,"duration":11006},{"id":473164861,"date":"2025-12-15","symbol":"GBPUSD","direction":"BUY","amount":38.6,"rr":5.0,"duration":17596},{"id":473121999,"date":"2025-12-15","symbol":"GBPUSD","direction":"SELL","amount":-16.0,"rr":2.7,"duration":5365},{"id":473099662,"date":"2025-12-15","symbol":"GBPUSD","direction":"SELL","amount":0.6,"rr":2.6,"duration":985},{"id":473066695,"date":"2025-12-15","symbol":"GBPUSD","direction":"BUY","amount":-28.6,"rr":2.9,"duration":5621},{"id":472429349,"date":"2025-12-12","symbol":"XAUUSD","direction":"BUY","amount":65.92,"rr":5.0,"duration":9653},{"id":471902726,"date":"2025-12-11","symbol":"XAUUSD","direction":"BUY","amount":-25.54,"rr":4.2,"duration":2682},{"id":471887679,"date":"2025-12-11","symbol":"XAUUSD","direction":"SELL","amount":-16.98,"rr":3.6,"duration":982},{"id":471841982,"date":"2025-12-11","symbol":"XAUUSD","direction":"BUY","amount":-16.48,"rr":3.8,"duration":4792},{"id":471073124,"date":"2025-12-10","symbol":"GBPUSD","direction":"BUY","amount":8.96,"rr":5.0,"duration":7051},{"id":471011119,"date":"2025-12-10","symbol":"XAUUSD","direction":"BUY","amount":0.78,"rr":4.5,"duration":4253},{"id":470678124,"date":"2025-12-09","symbol":"XAUUSD","direction":"BUY","amount":-14.66,"rr":3.7,"duration":2019},{"id":470347421,"date":"2025-12-09","symbol":"GBPUSD","direction":"BUY","amount":0.56,"rr":5.0,"duration":21215},{"id":470338549,"date":"2025-12-09","symbol":"XAUUSD","direction":"SELL","amount":-21.53,"rr":2.2,"duration":996},{"id":469941589,"date":"2025-12-08","symbol":"XAUUSD","direction":"SELL","amount":2.41,"rr":2.6,"duration":2697},{"id":469891702,"date":"2025-12-08","symbol":"XAUUSD","direction":"SELL","amount":-2.57,"rr":2.6,"duration":968},{"id":469440688,"date":"2025-12-05","symbol":"XAUUSD","direction":"BUY","amount":1.18,"rr":2.0,"duration":5},{"id":468308686,"date":"2025-12-04","symbol":"XAUUSD","direction":"SELL","amount":-10.28,"rr":4.3,"duration":718},{"id":468274624,"date":"2025-12-04","symbol":"XAUUSD","direction":"SELL","amount":-4.52,"rr":3.6,"duration":1247},{"id":468260413,"date":"2025-12-04","symbol":"XAUUSD","direction":"SELL","amount":18.55,"rr":5.0,"duration":2436},{"id":468250899,"date":"2025-12-04","symbol":"XAUUSD","direction":"SELL","amount":3.7,"rr":5.0,"duration":1717},{"id":468225038,"date":"2025-12-04","symbol":"XAUUSD","direction":"BUY","amount":-7.26,"rr":5.0,"duration":1926},{"id":468221483,"date":"2025-12-04","symbol":"XAUUSD","direction":"BUY","amount":-14.32,"rr":3.6,"duration":2560},{"id":467604091,"date":"2025-12-03","symbol":"USDJPY","direction":"SELL","amount":-0.05,"rr":5.0,"duration":4503},{"id":467232865,"date":"2025-12-02","symbol":"USDJPY","direction":"SELL","amount":-17.1,"rr":2.6,"duration":320},{"id":466972512,"date":"2025-12-02","symbol":"GBPUSD","direction":"SELL","amount":-24.84,"rr":2.4,"duration":293},{"id":466886042,"date":"2025-12-02","symbol":"GBPUSD","direction":"SELL","amount":-9.68,"rr":2.7,"duration":496},{"id":466774708,"date":"2025-12-02","symbol":"USDJPY","direction":"BUY","amount":5.85,"rr":5.0,"duration":1848},{"id":466664096,"date":"2025-12-02","symbol":"EURUSD","direction":"SELL","amount":-2.8,"rr":3.9,"duration":1629},{"id":466663991,"date":"2025-12-02","symbol":"EURUSD","direction":"SELL","amount":-2.24,"rr":4.4,"duration":1661},{"id":465310086,"date":"2025-11-28","symbol":"XAUUSD","direction":"BUY","amount":-1.76,"rr":2.2,"duration":263},{"id":464003052,"date":"2025-11-26","symbol":"GBPUSD","direction":"BUY","amount":38.85,"rr":5.0,"duration":6274},{"id":463610711,"date":"2025-11-25","symbol":"XAUUSD","direction":"BUY","amount":-4.85,"rr":3.1,"duration":2578},{"id":463395466,"date":"2025-11-25","symbol":"USDJPY","direction":"SELL","amount":9.33,"rr":5.0,"duration":2423},{"id":463356262,"date":"2025-11-25","symbol":"NAS100","direction":"BUY","amount":-15.36,"rr":2.8,"duration":428},{"id":462722811,"date":"2025-11-24","symbol":"USDJPY","direction":"BUY","amount":49.86,"rr":5.0,"duration":6016},{"id":461262394,"date":"2025-11-20","symbol":"XAUUSD","direction":"SELL","amount":1.18,"rr":1.7,"duration":294},{"id":460575967,"date":"2025-11-19","symbol":"XAUUSD","direction":"BUY","amount":-0.22,"rr":4.8,"duration":842},{"id":460542612,"date":"2025-11-19","symbol":"XAUUSD","direction":"BUY","amount":-17.42,"rr":2.6,"duration":1232},{"id":460538809,"date":"2025-11-19","symbol":"USDJPY","direction":"BUY","amount":67.55,"rr":5.0,"duration":7549},{"id":460408599,"date":"2025-11-19","symbol":"EURUSD","direction":"SELL","amount":-11.25,"rr":2.6,"duration":1193},{"id":460402380,"date":"2025-11-19","symbol":"USDJPY","direction":"BUY","amount":-26.1,"rr":2.2,"duration":780},{"id":459002558,"date":"2025-11-17","symbol":"XAUUSD","direction":"SELL","amount":-2.04,"rr":2.1,"duration":273},{"id":458990474,"date":"2025-11-17","symbol":"XAUUSD","direction":"SELL","amount":2.78,"rr":2.1,"duration":1253}];
 
 // Configuration & Initial State
+// Tai khoan Personal (chua co du lieu that). Tai khoan Forex (FTMO, The5ers) duoc nap tu /api/accounts.
 const ACCOUNTS_CONFIG = {
-  'ftmo-10k': { name: 'FTMO 10k', capital: 10000, type: 'FTMO' },
-  'ftmo-100k-1': { name: 'FTMO 100k #1', capital: 100000, type: 'FTMO' },
-  'ftmo-100k-2': { name: 'FTMO 100k #2', capital: 100000, type: 'FTMO' },
-  'ftmo-100k-3': { name: 'FTMO 100k #3', capital: 100000, type: 'FTMO' },
-  'ftmo-100k-4': { name: 'FTMO 100k #4', capital: 100000, type: 'FTMO' },
-  'the5ers-5k': { name: 'The5ers 5k', capital: 5000, type: 'The5ers' },
-  'challenge-ftmo-10k': { name: 'FTMO 10k', capital: 10000, type: 'FTMO' },
-  'challenge-ftmo-100k-1': { name: 'FTMO 100k #1', capital: 100000, type: 'FTMO' },
-  'challenge-ftmo-100k-2': { name: 'FTMO 100k #2', capital: 100000, type: 'FTMO' },
-  'challenge-ftmo-100k-3': { name: 'FTMO 100k #3', capital: 100000, type: 'FTMO' },
-  'challenge-ftmo-100k-4': { name: 'FTMO 100k #4', capital: 100000, type: 'FTMO' },
-  'challenge-the5ers-5k': { name: 'The5ers 5k', capital: 5000, type: 'The5ers' },
   'personal-1': { name: 'Personal Acc #1', capital: 5000, type: 'Personal' },
   'personal-2': { name: 'Personal Acc #2', capital: 10000, type: 'Personal' }
 };
 
+// Nhom tai khoan tren menu ben trai
+const ACCOUNT_GROUPS = [
+  { key: 'live',      label: 'Tài khoản thật', dot: '#059669', emptyText: 'Chưa có tài khoản live' },
+  { key: 'challenge', label: 'Đang thi',    dot: '#ff7a00', emptyText: 'Không có tài khoản đang thi' },
+  { key: 'ended',     label: 'Đã kết thúc', dot: '#94a3b8', emptyText: 'Chưa có tài khoản nào', collapsed: true }
+];
+
+// Dung khi khong goi duoc server (mo file truc tiep): chua co tai khoan nao
+const FALLBACK_FOREX_ACCOUNTS = [];
+
+let FOREX_ACCOUNTS = [];
+
 // System current date (hardcoded to June 9, 2026 to match the user's screenshot context)
 const SYSTEM_DATE = new Date();
 
-let currentAccountId = 'challenge-ftmo-10k';
-let activeView = 'forex-account'; // 'forex-account', 'stock', 'summary'
+let currentAccountId = null;
+let activeView = 'forex-account'; // 'forex-account', 'stock' (stocks.js), 'summary'
 let activeCalendarDate = new Date(SYSTEM_DATE.getFullYear(), SYSTEM_DATE.getMonth(), 1); // Year/Month view state
 let chartInstance = null;
 let currentAccountTrades = [];
@@ -38,9 +39,7 @@ let dateRangeEnd = null;   // null = no end constraint
 // --- App Initializer ---
 document.addEventListener('DOMContentLoaded', () => {
   // Setup default active states in sidebar
-  document.getElementById('forex-sub').style.maxHeight = '1000px';
-  if (document.getElementById('challenge-nested')) document.getElementById('challenge-nested').style.maxHeight = '400px';
-  if (document.getElementById('tkq-nested')) document.getElementById('tkq-nested').style.maxHeight = '0px';
+  document.getElementById('forex-sub').style.maxHeight = '3000px';
   
   // Restore sidebar state
   const sidebarCollapsed = localStorage.getItem('sidebar-collapsed') === 'true';
@@ -48,12 +47,129 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.app-container').classList.add('sidebar-collapsed');
   }
   
-  // Initialize stock search bar autocomplete
-  initStockSearch();
-  
-  // Render dashboard
-  renderApp();
+  // Nap danh sach tai khoan, dung menu, mo tai khoan mac dinh
+  initForexAccounts();
 });
+
+async function initForexAccounts() {
+  await loadForexAccounts();
+  renderSidebarAccounts();
+  const saved = localStorage.getItem('lc-last-account');
+  const fallback = (FOREX_ACCOUNTS.find(a => a.group === 'live') || FOREX_ACCOUNTS[0] || {}).id;
+  const startId = isForexAccount(saved) ? saved : fallback;
+  if (startId) {
+    switchAccount(startId, null, { silent: true });
+  } else {
+    updateAccountHeader(null);
+    showToast('Chưa có dữ liệu: bấm "Cập nhật dữ liệu" rồi dán token FTMO / The5ers', 'info');
+  }
+}
+
+// --- Danh sach tai khoan Forex ---
+async function loadForexAccounts() {
+  let list = null;
+  if (window.location.protocol !== 'file:') {
+    try {
+      const res = await fetch('/api/accounts');
+      if (res.ok) list = await res.json();
+    } catch (e) {
+      console.warn('Khong goi duoc /api/accounts, dung danh sach mac dinh:', e);
+    }
+  }
+  FOREX_ACCOUNTS = Array.isArray(list) ? list : FALLBACK_FOREX_ACCOUNTS.slice();
+
+  const groupOrder = { live: 0, challenge: 1, ended: 2 };
+  const stageOrder = s => (/verification/i.test(s) ? 0 : 1);
+  FOREX_ACCOUNTS.sort((a, b) =>
+    (groupOrder[a.group] ?? 9) - (groupOrder[b.group] ?? 9) ||
+    (a.broker || '').localeCompare(b.broker || '') ||
+    (a.group === 'challenge' ? stageOrder(a.stage) - stageOrder(b.stage) : 0) ||
+    (a.group === 'ended' ? String(b.end_at || '').localeCompare(String(a.end_at || '')) : 0) ||
+    (b.capital || 0) - (a.capital || 0) ||
+    String(b.login).localeCompare(String(a.login))
+  );
+
+  FOREX_ACCOUNTS.forEach(acc => {
+    ACCOUNTS_CONFIG[acc.id] = { ...acc, type: acc.broker, capital: acc.capital || 0 };
+  });
+}
+
+function isForexAccount(accountId) {
+  return !!accountId && FOREX_ACCOUNTS.some(a => a.id === accountId);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+
+function groupLabel(key) {
+  return (ACCOUNT_GROUPS.find(g => g.key === key) || { label: key }).label;
+}
+
+function renderSidebarAccounts() {
+  const container = document.getElementById('forex-account-groups');
+  if (!container) return;
+  const chevron = '<span class="nav-item-chevron"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></span>';
+
+  container.innerHTML = ACCOUNT_GROUPS.map(group => {
+    const accounts = FOREX_ACCOUNTS.filter(a => a.group === group.key);
+    const listId = `grp-${group.key}`;
+    const items = accounts.length ? accounts.map(acc => `
+        <div class="nav-nested-item account-item${acc.paused ? ' account-paused' : ''}" id="acc-${escapeHtml(acc.id)}" data-account="${escapeHtml(acc.id)}" onclick="switchAccount(this.dataset.account)">
+          <div class="account-item-top">
+            <span class="account-name">${escapeHtml(acc.name)}</span>
+            <span class="account-login">#${escapeHtml(acc.login)}</span>
+          </div>
+          <div class="account-stage">${escapeHtml(acc.stage)}${acc.state ? ` · <span class="account-state">${acc.paused ? '&#128274; ' : ''}${escapeHtml(acc.state)}</span>` : ''}</div>
+        </div>`).join('')
+      : `<div class="account-empty">${group.emptyText}</div>`;
+    return `
+      <div class="nav-sub-item account-group-header group-${group.key}${group.collapsed ? ' collapsed' : ''}" onclick="toggleNavGroup('${listId}')">
+        <span class="account-group-title">
+          <span class="account-group-dot" style="background:${group.dot};"></span>
+          ${group.label}
+          <span class="account-group-count">${accounts.length}</span>
+        </span>
+        ${chevron}
+      </div>
+      <div class="nav-nested-list" id="${listId}" style="max-height: ${group.collapsed ? '0px' : '1500px'};">${items}
+      </div>`;
+  }).join('');
+
+  if (currentAccountId) {
+    const active = document.getElementById(`acc-${currentAccountId}`);
+    if (active) active.classList.add('active');
+  }
+}
+
+function formatSyncTime(value) {
+  if (!value) return 'Chưa cập nhật';
+  const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m ? `Cập nhật: ${m[3]}/${m[2]} ${m[4]}:${m[5]}` : `Cập nhật: ${value}`;
+}
+
+function updateAccountHeader(accountId) {
+  const acc = ACCOUNTS_CONFIG[accountId];
+  const badge = document.getElementById('header-stage-badge');
+  const syncLabel = document.getElementById('last-sync-label');
+  const syncBtn = document.getElementById('sync-data-trigger');
+  const isForex = isForexAccount(accountId);
+
+  if (badge) {
+    badge.style.display = isForex ? '' : 'none';
+    if (isForex) {
+      badge.className = `account-stage-badge stage-${acc.paused ? 'paused' : acc.group}`;
+      badge.textContent = `${acc.stage}${acc.state ? ' · ' + acc.state : ''}`;
+    }
+  }
+  if (syncLabel) {
+    syncLabel.style.display = isForex ? '' : 'none';
+    if (isForex) syncLabel.textContent = formatSyncTime(acc.last_sync);
+  }
+  // Chua co tai khoan nao (lan dau): van hien nut de dan token
+  const noAccounts = activeView === 'forex-account' && FOREX_ACCOUNTS.length === 0;
+  if (syncBtn) syncBtn.style.display = (isForex || noAccounts) ? '' : 'none';
+}
 
 // --- Toggle Sidebar ---
 function toggleSidebar() {
@@ -86,9 +202,14 @@ function toggleNavGroup(id) {
 
 // --- Navigation actions ---
 // --- Navigation actions ---
-function switchAccount(accountId, breadcrumbText) {
+function switchAccount(accountId, breadcrumbText, options = {}) {
   currentAccountId = accountId;
   activeView = 'forex-account';
+  if (isForexAccount(accountId)) {
+    localStorage.setItem('lc-last-account', accountId);
+    const acc = ACCOUNTS_CONFIG[accountId];
+    breadcrumbText = breadcrumbText || `Ngoại hối / ${groupLabel(acc.group)} / ${acc.name} · #${acc.login}`;
+  }
   
   // Update sidebar active classes
   document.querySelectorAll('.nav-nested-item').forEach(item => {
@@ -108,11 +229,11 @@ function switchAccount(accountId, breadcrumbText) {
   }
   
   // Update breadcrumb
-  document.getElementById('current-breadcrumb-path').innerHTML = breadcrumbText;
-  
+  document.getElementById('current-breadcrumb-path').textContent = breadcrumbText || 'Ngoại hối';
+  updateAccountHeader(accountId);
+
   // Update panels visibility
-  const enabledAccounts = ['challenge-ftmo-10k', 'challenge-ftmo-100k-1', 'challenge-the5ers-5k', 'ftmo-10k', 'ftmo-100k-1', 'the5ers-5k'];
-  if (enabledAccounts.includes(accountId)) {
+  if (isForexAccount(accountId)) {
     document.getElementById('view-forex-account').style.display = 'flex';
     document.getElementById('view-stock').style.display = 'none';
     document.getElementById('view-summary').style.display = 'none';
@@ -124,18 +245,12 @@ function switchAccount(accountId, breadcrumbText) {
     const breadcrumbContainer = document.getElementById('header-breadcrumbs-container');
     if (breadcrumbContainer) breadcrumbContainer.style.display = 'flex';
     
-    const stockSearch = document.getElementById('header-stock-search');
-    if (stockSearch) stockSearch.style.display = 'none';
-    
     const filterTrigger = document.getElementById('filter-dropdown-trigger');
     if (filterTrigger) filterTrigger.style.display = '';
     
-    if (accountId === 'the5ers-5k' || accountId === 'challenge-the5ers-5k') {
-      showTokenModal();
-    } else {
-      // Re-render FTMO
-      renderApp();
-      showToast(`Switched to account ${ACCOUNTS_CONFIG[accountId].name}`, 'info');
+    renderApp();
+    if (!options.silent) {
+      showToast(`Đã chuyển sang ${ACCOUNTS_CONFIG[accountId].name} #${ACCOUNTS_CONFIG[accountId].login}`, 'info');
     }
   } else {
     document.getElementById('view-forex-account').style.display = 'none';
@@ -146,22 +261,24 @@ function switchAccount(accountId, breadcrumbText) {
     const breadcrumbContainer = document.getElementById('header-breadcrumbs-container');
     if (breadcrumbContainer) breadcrumbContainer.style.display = 'flex';
     
-    const stockSearch = document.getElementById('header-stock-search');
-    if (stockSearch) stockSearch.style.display = 'none';
-    
     // Hide top header on Coming Soon view
     document.querySelector('.content-header').style.display = 'none';
     
     // Restart letter animation
     restartComingSoonAnimation();
     
-    showToast(`Account ${ACCOUNTS_CONFIG[accountId].name} is coming soon`, 'info');
+    showToast(`Tài khoản ${ACCOUNTS_CONFIG[accountId].name} sắp ra mắt`, 'info');
   }
 }
 
 // Switch main section
 function switchMainView(viewType, viewName) {
+  if (viewType === 'stock') {   // Co phieu: xu ly trong stocks.js
+    switchStockSidebarTab('signals');
+    return;
+  }
   activeView = viewType;
+  updateAccountHeader(null);
   
   // Update sidebar classes
   document.querySelectorAll('.nav-nested-item').forEach(item => {
@@ -174,9 +291,7 @@ function switchMainView(viewType, viewName) {
     item.classList.remove('active');
   });
   
-  if (viewType === 'stock') {
-    document.getElementById('nav-stock').classList.add('active');
-  } else if (viewType === 'summary') {
+  if (viewType === 'summary') {
     document.getElementById('nav-summary').classList.add('active');
   }
   
@@ -185,84 +300,24 @@ function switchMainView(viewType, viewName) {
   document.getElementById('view-summary').style.display = 'none';
   document.getElementById('view-coming-soon').style.display = 'none';
   
-  const stockSearch = document.getElementById('header-stock-search');
   const filterTrigger = document.getElementById('filter-dropdown-trigger');
   const breadcrumbContainer = document.getElementById('header-breadcrumbs-container');
   
-  if (viewType === 'stock') {
-    document.getElementById('view-stock').style.display = 'flex';
-    document.querySelector('.content-header').style.display = 'flex';
-    if (stockSearch) stockSearch.style.display = 'flex';
-    if (filterTrigger) filterTrigger.style.display = 'none';
-    if (breadcrumbContainer) breadcrumbContainer.style.display = 'none';
-    switchStockSidebarTab('backtest', 'Stocks / Backtest');
-  } else if (viewType === 'summary') {
+  if (viewType === 'summary') {
     document.getElementById('view-summary').style.display = 'block';
     document.querySelector('.content-header').style.display = 'flex';
-    if (stockSearch) stockSearch.style.display = 'none';
     if (filterTrigger) filterTrigger.style.display = '';
     if (breadcrumbContainer) breadcrumbContainer.style.display = 'flex';
     renderSummaryView();
   } else {
     document.getElementById('view-coming-soon').style.display = 'flex';
     document.querySelector('.content-header').style.display = 'none';
-    if (stockSearch) stockSearch.style.display = 'none';
     if (filterTrigger) filterTrigger.style.display = '';
     if (breadcrumbContainer) breadcrumbContainer.style.display = 'flex';
     restartComingSoonAnimation();
   }
   
   document.getElementById('current-breadcrumb-path').innerText = viewName;
-}
-
-// Switch Stock sidebar sub-tabs
-function switchStockSidebarTab(subTabName, breadcrumbText) {
-  activeView = 'stock';
-  
-  // Update sidebar active classes
-  document.querySelectorAll('.nav-nested-item').forEach(item => {
-    item.classList.remove('active');
-  });
-  document.querySelectorAll('.nav-sub-item').forEach(item => {
-    item.classList.remove('active');
-  });
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.classList.remove('active');
-  });
-  
-  // Set main nav Stocks active and expand sub-menu
-  const navStock = document.getElementById('nav-stock');
-  if (navStock) navStock.classList.add('active');
-  
-  const stockSub = document.getElementById('stock-sub');
-  if (stockSub) stockSub.style.maxHeight = '400px';
-  
-  const backtestSub = document.getElementById('nav-stock-backtest');
-  if (backtestSub) backtestSub.classList.add('active');
-  
-  // Show stock panels
-  document.getElementById('view-forex-account').style.display = 'none';
-  document.getElementById('view-stock').style.display = 'flex';
-  document.getElementById('view-summary').style.display = 'none';
-  document.getElementById('view-coming-soon').style.display = 'none';
-  
-  // Show header and configure elements
-  document.querySelector('.content-header').style.display = 'flex';
-  document.getElementById('current-breadcrumb-path').innerText = breadcrumbText || 'Stocks / Backtest';
-  
-  const stockSearch = document.getElementById('header-stock-search');
-  if (stockSearch) stockSearch.style.display = 'flex';
-  
-  const filterTrigger = document.getElementById('filter-dropdown-trigger');
-  if (filterTrigger) filterTrigger.style.display = 'none';
-  
-  const breadcrumbContainer = document.getElementById('header-breadcrumbs-container');
-  if (breadcrumbContainer) breadcrumbContainer.style.display = 'none';
-  
-  // Auto-run backtest
-  setTimeout(() => {
-    runStockBacktest();
-  }, 50);
 }
 
 // --- Restart Coming Soon Animation ---
@@ -287,14 +342,13 @@ function warnIfNotFromDatabase(accountId, source) {
 
 // --- Data Render Functions ---
 async function renderApp() {
-  const enabledAccounts = ['challenge-ftmo-10k', 'challenge-ftmo-100k-1', 'challenge-the5ers-5k', 'ftmo-10k', 'ftmo-100k-1', 'the5ers-5k'];
-  if (activeView !== 'forex-account' || !enabledAccounts.includes(currentAccountId)) return;
+  if (activeView !== 'forex-account' || !isForexAccount(currentAccountId)) return;
   
   try {
     let trades = [];
     if (window.location.protocol !== 'file:') {
       try {
-        const res = await fetch(`/api/trades?account=${currentAccountId}`);
+        const res = await fetch(`/api/trades?account=${encodeURIComponent(currentAccountId)}`);
         if (res.ok) {
           trades = await res.json();
           warnIfNotFromDatabase(currentAccountId, res.headers.get('X-Data-Source'));
@@ -1479,14 +1533,15 @@ async function renderSummaryView() {
   let totalProfit = 0;
   let totalTrades = 0;
   
-  const accountIds = Object.keys(ACCOUNTS_CONFIG);
+  // Chi cong gop tai khoan LIVE (dang chay tien that)
+  const accountIds = FOREX_ACCOUNTS.filter(a => a.group === 'live').map(a => a.id);
   const results = [];
   
   for (const accId of accountIds) {
     let trades = [];
     try {
       if (window.location.protocol !== 'file:') {
-        const res = await fetch(`/api/trades?account=${accId}`);
+        const res = await fetch(`/api/trades?account=${encodeURIComponent(accId)}`);
         if (res.ok) {
           trades = await res.json();
         } else {
@@ -1522,18 +1577,13 @@ async function renderSummaryView() {
     });
     
     const profitClass = stats.profit >= 0 ? 'positive' : 'negative';
-    const statusText = stats.totalTrades > 0 ? 'Active' : 'Inactive';
-    const statusStyle = stats.totalTrades > 0 
-      ? 'color: var(--success-text); background: var(--success-glow); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight:600;' 
-      : 'color: var(--text-muted); background: rgba(0,0,0,0.03); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;';
-      
-    const category = config.type === 'Personal' ? 'Personal Accounts' : 'Funded Accounts';
-    const breadcrumb = `Forex / ${category} / ${config.name}`;
-      
+    const statusText = escapeHtml(`${config.stage || ''}${config.state ? ' · ' + config.state : ''}`);
+    const statusStyle = 'color: var(--success-text); background: var(--success-glow); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight:600;';
+
     row.innerHTML = `
-      <td style="padding: 14px 20px; font-weight:600; color: var(--text-primary); cursor:pointer;" onclick="switchAccount('${accId}', '${breadcrumb}')">
-        ${config.name}
-        <span style="font-size:0.75rem; color:var(--text-muted); display:block; font-weight:normal;">Click to view details</span>
+      <td style="padding: 14px 20px; font-weight:600; color: var(--text-primary); cursor:pointer;" data-account="${escapeHtml(accId)}" onclick="switchAccount(this.dataset.account)">
+        ${escapeHtml(config.name)} <span style="font-weight:500; color:var(--text-muted);">#${escapeHtml(config.login)}</span>
+        <span style="font-size:0.75rem; color:var(--text-muted); display:block; font-weight:normal;">Bấm để xem chi tiết</span>
       </td>
       <td style="padding: 14px 20px; color: var(--text-secondary);">${formatCurrency(config.capital)}</td>
       <td style="padding: 14px 20px; font-weight:600;">${formatCurrency(stats.balance)}</td>
@@ -1565,51 +1615,6 @@ function formatCurrency(value) {
   }).format(value);
 }
 
-function formatStockCurrency(value) {
-  const currencySelect = document.getElementById('bt-currency');
-  const currency = currencySelect ? currencySelect.value : 'VND';
-  if (currency === 'VND') {
-    return new Intl.NumberFormat('vi-VN', {
-      style: 'currency',
-      currency: 'VND',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(value);
-  } else {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(value);
-  }
-}
-
-window.onStockCurrencyChange = () => {
-  const currencySelect = document.getElementById('bt-currency');
-  if (!currencySelect) return;
-  const currency = currencySelect.value;
-  const balanceInput = document.getElementById('bt-initial-balance');
-  if (balanceInput) {
-    if (currency === 'VND') {
-      balanceInput.value = '100000000';
-      balanceInput.step = '10000000';
-    } else {
-      balanceInput.value = '10000';
-      balanceInput.step = '1000';
-    }
-  }
-  runStockBacktest();
-};
-
-window.resetStockChartZoom = () => {
-  if (stockChartInstance) {
-    stockChartInstance.resetZoom();
-  }
-  const resetBtn = document.getElementById('btn-reset-zoom');
-  if (resetBtn) resetBtn.style.display = 'none';
-};
-
 function showToast(message, type = 'success') {
   const toast = document.getElementById('toast-notif');
   const icon = document.getElementById('toast-icon');
@@ -1631,506 +1636,64 @@ function showToast(message, type = 'success') {
   }, 3500);
 }
 
-// === Stock Backtesting & Search Functionality ===
+// --- Cap nhat du lieu bang token (FTMO / The5ers) ---
 
-let AVAILABLE_TICKERS = [];
-
-let selectedStockTicker = 'HAH';
-let currentStockChartMode = 'line'; // 'line' or 'candle'
-let stockChartInstance = null;
-let currentStockPriceData = [];
-let currentStockTrades = [];
-
-// Initialize Ticker Autocomplete Search
-function initStockSearch() {
-  const suggestionsContainer = document.getElementById('stock-search-suggestions');
-  if (!suggestionsContainer) return;
-  
-  // Fetch tickers from backend API
-  fetch('/api/stock/tickers')
-    .then(res => res.json())
-    .then(data => {
-      AVAILABLE_TICKERS = data;
-    })
-    .catch(err => {
-      console.error("Failed to load tickers:", err);
-      AVAILABLE_TICKERS = [
-        { symbol: 'HAH', fullname: 'HAH.VN', sector: 'Vận tải', industry: 'Hàng hải' },
-        { symbol: 'SSI', fullname: 'SSI.VN', sector: 'Tài chính', industry: 'Chứng khoán' },
-        { symbol: 'HPG', fullname: 'HPG.VN', sector: 'Công nghiệp', industry: 'Thép' },
-        { symbol: 'FPT', fullname: 'FPT.VN', sector: 'Công nghệ', industry: 'Phần mềm' }
-      ];
-    });
-  
-  window.showStockSearchSuggestions = () => {
-    suggestionsContainer.style.display = 'block';
-    renderStockSuggestions(document.getElementById('stock-search-input').value);
-  };
-  
-  window.hideStockSearchSuggestions = () => {
-    setTimeout(() => {
-      suggestionsContainer.style.display = 'none';
-    }, 250);
-  };
-  
-  window.handleStockSearchKeyup = (e) => {
-    const query = e.target.value.trim().toUpperCase();
-    renderStockSuggestions(query);
-  };
-  
-  window.selectStockSearchTicker = (symbol) => {
-    selectedStockTicker = symbol;
-    document.getElementById('stock-search-input').value = symbol;
-    const titleEl = document.getElementById('stock-chart-title');
-    if (titleEl) titleEl.innerText = `Price Action & Signals`;
-    showToast(`Selected stock ${symbol}.VN`, 'success');
-    runStockBacktest(); // Auto-run backtest on stock selection
-  };
-}
-
-function renderStockSuggestions(query) {
-  const suggestionsContainer = document.getElementById('stock-search-suggestions');
-  if (!suggestionsContainer) return;
-  
-  const queryUpper = (query || '').trim().toUpperCase();
-  const filtered = AVAILABLE_TICKERS.filter(item => 
-    item.symbol.includes(queryUpper) || 
-    (item.sector && item.sector.toUpperCase().includes(queryUpper)) ||
-    (item.industry && item.industry.toUpperCase().includes(queryUpper))
-  );
-  
-  if (filtered.length === 0) {
-    suggestionsContainer.innerHTML = '<div style="padding: 10px 16px; color: var(--text-muted); font-size: 0.85rem;">No tickers found</div>';
-    return;
+const TOKEN_GUIDES = {
+  FTMO: {
+    title: 'Cập nhật dữ liệu FTMO',
+    label: 'Token FTMO (Bearer eyJ... hoặc cả đoạn cURL):',
+    note: 'Token FTMO chỉ sống khoảng 5 phút: copy xong thì dán và bấm Cập nhật ngay. Một token cập nhật được TẤT CẢ tài khoản FTMO, kể cả tài khoản mới mua.',
+    steps: [
+      'Mở <b>trader.ftmo.com</b>, đăng nhập, vào trang <b>Account MetriX</b> của một tài khoản bất kỳ.',
+      'Nhấn <b>F12</b> → chọn tab <b>Network</b> (Mạng) → gõ <b>gw2</b> vào ô Filter → nhấn <b>F5</b> để tải lại trang.',
+      'Bấm vào một dòng trong danh sách (ví dụ <b>overview</b>) → tab <b>Headers</b> → mục <b>Request Headers</b> → copy giá trị <b>authorization</b> (Bearer eyJ...). Hoặc chuột phải vào dòng đó → <b>Copy</b> → <b>Copy as cURL (bash)</b>.',
+      'Dán vào ô dưới đây rồi bấm <b>Cập nhật</b>.'
+    ]
+  },
+  The5ers: {
+    title: 'Cập nhật dữ liệu The5ers',
+    label: 'Token The5ers (Bearer eyJ...):',
+    note: 'Một token cập nhật được TẤT CẢ tài khoản The5ers, kể cả tài khoản mới mua.',
+    steps: [
+      'Mở trang <b>The5ers Hub</b> và đăng nhập.',
+      'Nhấn <b>F12</b> → tab <b>Network</b> → gõ <b>api.the5ers</b> vào ô Filter → nhấn <b>F5</b>.',
+      'Bấm vào một dòng → tab <b>Headers</b> → copy giá trị <b>authorization</b> (Bearer eyJ...).',
+      'Dán vào ô dưới đây rồi bấm <b>Cập nhật</b>.'
+    ]
   }
-  
-  suggestionsContainer.innerHTML = filtered.slice(0, 100).map(item => `
-    <div onmousedown="selectStockSearchTicker('${item.symbol}')" style="padding: 10px 16px; cursor: pointer; display: flex; flex-direction: column; border-bottom: 1px solid var(--border-glass);" onmouseover="this.style.background='rgba(0,0,0,0.02)'" onmouseout="this.style.background='transparent'">
-      <span style="font-weight: 700; color: var(--text-primary); font-size: 0.88rem;">${item.fullname}</span>
-      <span style="font-size: 0.72rem; color: var(--text-muted);">${item.sector} (${item.industry})</span>
-    </div>
-  `).join('');
+};
+
+function currentBroker() {
+  const acc = ACCOUNTS_CONFIG[currentAccountId];
+  return acc && acc.broker ? acc.broker : null;
 }
 
-// Chart Mode toggle: line vs candle
-function setStockChartMode(mode) {
-  currentStockChartMode = mode;
-  
-  const btnLine = document.getElementById('btn-chart-mode-line');
-  const btnCandle = document.getElementById('btn-chart-mode-candle');
-  
-  if (mode === 'line') {
-    btnLine.classList.add('active');
-    btnCandle.classList.remove('active');
-  } else {
-    btnLine.classList.remove('active');
-    btnCandle.classList.add('active');
-  }
-  
-  renderStockChart();
-}
+let syncBroker = 'FTMO';
 
-function runStockBacktest() {
-  const initialBalance = parseFloat(document.getElementById('bt-initial-balance').value) || 100000000;
-  const commission = parseFloat(document.getElementById('bt-commission').value) || 0.15;
-  const timeframe = document.getElementById('bt-timeframe').value;
-  const startDate = document.getElementById('bt-start-date').value;
-  const endDate = document.getElementById('bt-end-date').value;
-  
-  const ticker = selectedStockTicker;
-  
-  // Show loading state
-  showToast(`Running backtest for ${ticker}...`, 'info');
-  
-  // Determine if currency is VND
-  const currency = document.getElementById('bt-currency')?.value || 'VND';
-  
-  // If currency is VND, database prices are divided by 1000, so we scale down the initial cash by 1000 for backtesting.
-  const backendInitialBalance = currency === 'VND' ? initialBalance / 1000 : initialBalance;
-  
-  // Fetch from backend API
-  const url = `/api/stock/backtest?ticker=${encodeURIComponent(ticker)}&timeframe=${timeframe}&start=${startDate}&end=${endDate}&initial_balance=${backendInitialBalance}&commission=${commission}`;
-  
-  fetch(url)
-    .then(res => {
-      if (!res.ok) {
-        return res.json().then(err => { throw new Error(err.error || 'Server error') });
-      }
-      return res.json();
-    })
-    .then(data => {
-      let prices = data.prices;
-      let trades = data.trades;
-      let metrics = { ...data.metrics };
-      
-      if (currency === 'VND') {
-        prices = prices.map(d => ({
-          ...d,
-          o: d.o * 1000,
-          h: d.h * 1000,
-          l: d.l * 1000,
-          c: d.c * 1000
-        }));
-        
-        trades = trades.map(t => ({
-          ...t,
-          entry_price: t.entry_price * 1000,
-          exit_price: t.exit_price * 1000,
-          pnl: t.pnl * 1000
-        }));
-        
-        metrics.Equity_Final = (metrics.Equity_Final || 0) * 1000;
-        metrics.Equity_Peak = (metrics.Equity_Peak || 0) * 1000;
-      }
-      
-      currentStockPriceData = prices;
-      currentStockTrades = trades;
-      
-      renderStockChart();
-      updateBacktestMetrics(metrics, initialBalance);
-      updateBacktestTradeLog();
-      
-      showToast(`Backtest completed for ${ticker}.VN`, 'success');
-    })
-    .catch(err => {
-      console.error(err);
-      showToast(err.message || "Failed to run backtest", "error");
-    });
-}
-
-function renderStockChart() {
-  const canvasEl = document.getElementById('stockBacktestChart');
-  if (!canvasEl) return;
-  const ctx = canvasEl.getContext('2d');
-  
-  // Hide reset zoom button on redraw
-  const resetBtn = document.getElementById('btn-reset-zoom');
-  if (resetBtn) resetBtn.style.display = 'none';
-  
-  // Double-click to reset zoom
-  canvasEl.ondblclick = () => {
-    resetStockChartZoom();
-  };
-  
-  if (stockChartInstance) {
-    stockChartInstance.destroy();
-  }
-  
-  const dates = currentStockPriceData.map(d => d.date);
-  const closePrices = currentStockPriceData.map(d => d.c);
-  
-  const candlestickPlugin = {
-    id: 'candlestick',
-    beforeDatasetsDraw(chart) {
-      const {ctx, scales: {x, y}} = chart;
-      const mode = chart.config.options.chartMode;
-      if (mode !== 'candle') return;
-
-      ctx.save();
-      const meta = chart.getDatasetMeta(0);
-      
-      currentStockPriceData.forEach((point, i) => {
-        const model = meta.data[i];
-        if (!model) return;
-        const xPos = model.x;
-        const yOpen = y.getPixelForValue(point.o);
-        const yClose = y.getPixelForValue(point.c);
-        const yHigh = y.getPixelForValue(point.h);
-        const yLow = y.getPixelForValue(point.l);
-
-        const isGreen = point.c >= point.o;
-        ctx.strokeStyle = isGreen ? '#059669' : '#e11d48';
-        ctx.fillStyle = isGreen ? '#059669' : '#e11d48';
-        ctx.lineWidth = 1.5;
-
-        // Wick
-        ctx.beginPath();
-        ctx.moveTo(xPos, yHigh);
-        ctx.lineTo(xPos, yLow);
-        ctx.stroke();
-
-        // Body
-        const bodyWidth = currentStockPriceData.length > 80 ? 4 : 8;
-        const top = Math.min(yOpen, yClose);
-        const bottom = Math.max(yOpen, yClose);
-        const height = Math.max(1.5, bottom - top);
-        ctx.fillRect(xPos - bodyWidth / 2, top, bodyWidth, height);
-      });
-      ctx.restore();
-    }
-  };
-
-  const signalMarkersPlugin = {
-    id: 'signalMarkers',
-    afterDatasetsDraw(chart) {
-      const {ctx, scales: {x, y}} = chart;
-      const trades = chart.config.options.trades || [];
-      
-      ctx.save();
-      trades.forEach(trade => {
-        const idx = currentStockPriceData.findIndex(pt => pt.date === trade.date);
-        if (idx === -1) return;
-        
-        const meta = chart.getDatasetMeta(0);
-        const model = meta.data[idx];
-        if (!model) return;
-        
-        const xPos = model.x;
-        const yPos = y.getPixelForValue(trade.price);
-        
-        if (trade.type === 'BUY') {
-          // Green triangle pointing up, tip exactly touching (xPos, yPos)
-          ctx.fillStyle = '#059669';
-          ctx.beginPath();
-          ctx.moveTo(xPos, yPos);
-          ctx.lineTo(xPos - 6, yPos + 12);
-          ctx.lineTo(xPos + 6, yPos + 12);
-          ctx.closePath();
-          ctx.fill();
-          
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('B', xPos, yPos + 8);
-        } else {
-          // Red triangle pointing down, tip exactly touching (xPos, yPos)
-          ctx.fillStyle = '#e11d48';
-          ctx.beginPath();
-          ctx.moveTo(xPos, yPos);
-          ctx.lineTo(xPos - 6, yPos - 12);
-          ctx.lineTo(xPos + 6, yPos - 12);
-          ctx.closePath();
-          ctx.fill();
-          
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('S', xPos, yPos - 8);
-        }
-      });
-      ctx.restore();
-    }
-  };
-
-  const datasets = [
-    {
-      label: 'Price',
-      data: closePrices,
-      borderColor: currentStockChartMode === 'candle' ? 'transparent' : '#3b82f6',
-      backgroundColor: currentStockChartMode === 'candle' ? 'transparent' : 'rgba(59, 130, 246, 0.03)',
-      borderWidth: 2,
-      fill: currentStockChartMode === 'line',
-      tension: 0.1,
-      pointRadius: 0,
-      pointHoverRadius: 4
-    }
-  ];
-
-  // Map trades to buy/sell chart markers
-  const chartMarkers = [];
-  currentStockTrades.forEach(trade => {
-    chartMarkers.push({
-      type: 'BUY',
-      date: trade.entry_time,
-      price: trade.entry_price
-    });
-    chartMarkers.push({
-      type: 'SELL',
-      date: trade.exit_time,
-      price: trade.exit_price
-    });
-  });
-
-  stockChartInstance = new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: dates,
-      datasets: datasets
-    },
-    plugins: [candlestickPlugin, signalMarkersPlugin],
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      chartMode: currentStockChartMode,
-      trades: chartMarkers,
-      plugins: {
-        legend: {
-          display: false
-        },
-        tooltip: {
-          callbacks: {
-            label: function(context) {
-              const idx = context.dataIndex;
-              const pt = currentStockPriceData[idx];
-              if (!pt) return '';
-              return [
-                `Close: ${formatStockCurrency(pt.c)}`,
-                `Open: ${formatStockCurrency(pt.o)}`,
-                `High: ${formatStockCurrency(pt.h)}`,
-                `Low: ${formatStockCurrency(pt.l)}`
-              ];
-            }
-          }
-        },
-        zoom: {
-          zoom: {
-            wheel: {
-              enabled: true,
-            },
-            pinch: {
-              enabled: true
-            },
-            mode: 'x',
-            onZoom: () => {
-              const rBtn = document.getElementById('btn-reset-zoom');
-              if (rBtn) rBtn.style.display = 'inline-flex';
-            }
-          },
-          pan: {
-            enabled: true,
-            mode: 'x',
-            onPan: () => {
-              const rBtn = document.getElementById('btn-reset-zoom');
-              if (rBtn) rBtn.style.display = 'inline-flex';
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: { display: false }
-        },
-        y: {
-          grid: { color: 'rgba(0,0,0,0.02)' }
-        }
-      }
-    }
-  });
-}
-
-function updateBacktestMetrics(metrics, initialBalance) {
-  const tbody = document.getElementById('bt-metrics-table-body');
-  if (!tbody) return;
-  
-  if (!metrics) {
-    tbody.innerHTML = '<tr><td colspan="2" style="text-align: center; color: var(--text-muted); padding: 80px 0;">No metrics available. Run backtest to load.</td></tr>';
-    return;
-  }
-
-  const netProfit = (metrics.Equity_Final || 0) - initialBalance;
-  const netProfitPct = initialBalance > 0 ? (netProfit / initialBalance) * 100 : 0;
-  
-  const formatPct = (val) => {
-    if (val === null || val === undefined) return 'N/A';
-    return `${val >= 0 ? '+' : ''}${val.toFixed(2)}%`;
-  };
-  
-  const formatVal = (val) => {
-    if (val === null || val === undefined) return 'N/A';
-    return val.toFixed(2);
-  };
-
-  const formatDays = (val) => {
-    if (val === null || val === undefined) return 'N/A';
-    return `${val} ngày`;
-  };
-
-  const rows = [
-    { label: 'Ngày bắt đầu (Start Date)', value: metrics.Start_Date || 'N/A' },
-    { label: 'Ngày kết thúc (End Date)', value: metrics.End_Date || 'N/A' },
-    { label: 'Thời gian backtest (Duration)', value: formatDays(metrics.Duration_Days) },
-    { label: 'Vốn ban đầu (Initial Balance)', value: formatStockCurrency(initialBalance) },
-    { label: 'Vốn cuối kỳ (Ending Balance)', value: formatStockCurrency(metrics.Equity_Final) },
-    { 
-      label: 'Lợi nhuận ròng (Net Profit)', 
-      value: `<span class="${netProfit >= 0 ? 'positive' : 'negative'}" style="font-weight: 700;">${netProfit >= 0 ? '+' : ''}${formatStockCurrency(netProfit)} (${formatPct(netProfitPct)})</span>` 
-    },
-    { label: 'Lợi nhuận Mua & Giữ (Buy & Hold Return)', value: formatPct(metrics.Buy_Hold_Return_Pct) },
-    { label: 'Lợi nhuận năm (Annualized Return)', value: formatPct(metrics.Return_Ann_Pct) },
-    { label: 'Độ biến động năm (Annualized Volatility)', value: formatPct(metrics.Volatility_Ann_Pct) },
-    { label: 'Hệ số Sharpe (Sharpe Ratio)', value: formatVal(metrics.Sharpe_Ratio) },
-    { label: 'Hệ số Sortino (Sortino Ratio)', value: formatVal(metrics.Sortino_Ratio) },
-    { label: 'Hệ số Calmar (Calmar Ratio)', value: formatVal(metrics.Calmar_Ratio) },
-    { 
-      label: 'Mức sụt giảm lớn nhất (Max Drawdown)', 
-      value: `<span class="negative" style="font-weight: 600;">${metrics.Max_Drawdown_Pct ? metrics.Max_Drawdown_Pct.toFixed(2) : '0.00'}%</span>` 
-    },
-    { label: 'Thời gian sụt giảm lớn nhất (Max DD Duration)', value: formatDays(metrics.Max_Drawdown_Duration_Days) },
-    { label: 'Tổng số lệnh (Total Trades)', value: metrics.Num_Trades !== undefined ? metrics.Num_Trades : 0 },
-    { 
-      label: 'Tỷ lệ thắng (Win Rate)', 
-      value: `<span style="font-weight: 600;">${metrics.Win_Rate_Pct ? metrics.Win_Rate_Pct.toFixed(1) : '0.0'}%</span>` 
-    },
-    { label: 'Hệ số lợi nhuận (Profit Factor)', value: formatVal(metrics.Profit_Factor) },
-    { label: 'Kỳ vọng mỗi lệnh (Expectancy)', value: formatPct(metrics.Expectancy_Pct) },
-    { label: 'Lợi nhuận TB lệnh (Avg. Trade Return)', value: formatPct(metrics.Avg_Trade_Pct) },
-    { label: 'Lệnh thắng tốt nhất (Best Trade)', value: formatPct(metrics.Best_Trade_Pct) },
-    { label: 'Lệnh thua tệ nhất (Worst Trade)', value: formatPct(metrics.Worst_Trade_Pct) },
-    { label: 'Thời gian nắm giữ TB (Avg. Trade Duration)', value: formatDays(metrics.Avg_Trade_Duration_Days) }
-  ];
-
-  tbody.innerHTML = rows.map(row => `
-    <tr style="border-bottom: 1px solid var(--border-glass);">
-      <td style="padding: 10px 14px; color: var(--text-secondary); font-size: 0.88rem;">${row.label}</td>
-      <td style="padding: 10px 14px; text-align: right; font-weight: 600; font-size: 0.88rem; color: var(--text-primary);">${row.value}</td>
-    </tr>
-  `).join('');
-}
-
-function updateBacktestTradeLog() {
-  const tbody = document.getElementById('bt-trade-log-body');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-  
-  if (currentStockTrades.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 80px 0;">No completed trades during this period.</td></tr>';
-    return;
-  }
-  
-  const sorted = [...currentStockTrades].reverse();
-  
-  sorted.forEach((trade) => {
-    const row = document.createElement('tr');
-    row.style.borderBottom = '1px solid var(--border-glass)';
-    
-    const pnlClass = trade.pnl >= 0 ? 'positive' : 'negative';
-    const returnClass = trade.return_pct >= 0 ? 'kpi-badge positive' : 'kpi-badge negative';
-    
-    row.innerHTML = `
-      <td style="padding: 10px 10px; color: var(--text-secondary); font-size: 0.85rem;">${trade.entry_time}</td>
-      <td style="padding: 10px 10px; color: var(--text-secondary); font-size: 0.85rem;">${trade.exit_time}</td>
-      <td style="padding: 10px 10px; text-align: right; color: var(--text-secondary); font-size: 0.85rem;">${formatStockCurrency(trade.entry_price)}</td>
-      <td style="padding: 10px 10px; text-align: right; color: var(--text-secondary); font-size: 0.85rem;">${formatStockCurrency(trade.exit_price)}</td>
-      <td style="padding: 10px 10px; text-align: right; font-weight: 600; font-size: 0.85rem;" class="kpi-value ${pnlClass}">${trade.pnl >= 0 ? '+' : ''}${formatStockCurrency(trade.pnl)}</td>
-      <td style="padding: 10px 10px; text-align: right; font-size: 0.85rem;"><span class="${returnClass}">${trade.return_pct >= 0 ? '+' : ''}${trade.return_pct.toFixed(2)}%</span></td>
-    `;
-    
-    tbody.appendChild(row);
-  });
-}
-
-// --- The5ers Token Modal Handlers ---
-
-function showTokenModal() {
+function openSyncModal() {
+  selectSyncBroker(TOKEN_GUIDES[currentBroker()] ? currentBroker() : 'FTMO');
+  document.getElementById('token-input-form').style.display = 'flex';
+  document.getElementById('token-loading').style.display = 'none';
   const modal = document.getElementById('token-modal');
-  if (modal) {
-    modal.classList.add('active');
-    modal.style.display = 'flex';
-    
-    // Hide input form and loading, show initial question options
-    document.getElementById('token-input-form').style.display = 'none';
-    document.getElementById('token-loading').style.display = 'none';
-    document.getElementById('modal-initial-options').style.display = 'flex';
-    
-    // Autofill token from localStorage if exists
-    const savedToken = localStorage.getItem('the5ers_token');
-    const tokenField = document.getElementById('the5ers-token-field');
-    if (savedToken && tokenField) {
-      tokenField.value = savedToken;
-    }
-  }
+  modal.classList.add('active');
+  modal.style.display = 'flex';
+  setTimeout(() => document.getElementById('the5ers-token-field').focus(), 50);
+}
+
+function selectSyncBroker(broker) {
+  syncBroker = broker;
+  const guide = TOKEN_GUIDES[broker];
+  document.querySelectorAll('#token-broker-tabs button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.broker === broker);
+  });
+  document.getElementById('token-modal-title').textContent = guide.title;
+  document.getElementById('token-field-label').textContent = guide.label;
+  document.getElementById('token-note').textContent = guide.note;
+  document.getElementById('token-steps').innerHTML = guide.steps.map(step => `<li>${step}</li>`).join('');
+
+  const field = document.getElementById('the5ers-token-field');
+  // Token FTMO song ~5 phut va chua ho ten + email: khong luu lai. The5ers giu cach cu (nho token).
+  field.value = broker === 'The5ers' ? (localStorage.getItem('the5ers_token') || '') : '';
 }
 
 function closeTokenModal() {
@@ -2139,66 +1702,79 @@ function closeTokenModal() {
     modal.classList.remove('active');
     modal.style.display = 'none';
   }
+  const field = document.getElementById('the5ers-token-field');
+  if (field && syncBroker !== 'The5ers') field.value = '';
 }
 
-function handleTokenModalNo() {
-  closeTokenModal();
-  renderApp();
-  showToast(`Loaded cached data for ${ACCOUNTS_CONFIG[currentAccountId].name}`, 'info');
+// Lay JWT tu noi dung da dan (token tran, "Bearer ...", dong header hoac ca cURL)
+function extractJwt(text) {
+  const m = String(text || '').match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+  return m ? m[0] : String(text || '').replace(/^\s*(authorization:\s*)?(bearer\s+)?/i, '').trim();
 }
 
-function showTokenInputForm() {
-  document.getElementById('modal-initial-options').style.display = 'none';
-  document.getElementById('token-input-form').style.display = 'block';
-}
-
-function hideTokenInputForm() {
-  document.getElementById('token-input-form').style.display = 'none';
-  document.getElementById('modal-initial-options').style.display = 'flex';
+async function readError(response) {
+  try {
+    const data = await response.json();
+    return data.error || `HTTP ${response.status}`;
+  } catch (e) {
+    return `HTTP ${response.status}`;
+  }
 }
 
 async function handleTokenSubmit(event) {
   event.preventDefault();
-  
-  const tokenField = document.getElementById('the5ers-token-field');
-  const token = tokenField ? tokenField.value.trim() : '';
-  
-  if (!token) {
-    showToast("Please enter a token!", "error");
+  const broker = syncBroker;
+  const field = document.getElementById('the5ers-token-field');
+  const raw = field ? field.value.trim() : '';
+  if (!raw) {
+    showToast('Hãy dán token vào ô trước đã!', 'error');
     return;
   }
-  
-  localStorage.setItem('the5ers_token', token);
-  
+
   document.getElementById('token-input-form').style.display = 'none';
   document.getElementById('token-loading').style.display = 'block';
-  
+  document.getElementById('token-loading-text').textContent =
+    `Đang tải danh sách tài khoản và lệnh từ ${broker}...`;
+
   try {
-    const response = await fetch(`/api/the5ers/update-token?account=${encodeURIComponent(currentAccountId)}`, {
+    const token = extractJwt(raw);
+    const endpoint = broker === 'FTMO' ? '/api/ftmo/sync' : '/api/the5ers/sync';
+    const response = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ token: token, account: currentAccountId })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
     });
-    
-    if (response.ok) {
-      const trades = await response.json();
-      currentAccountTrades = trades;
-      
-      closeTokenModal();
-      initDateRangePanel();
-      renderAppFiltered();
-      showToast("Data fetched successfully!", "success");
+    if (!response.ok) throw new Error(await readError(response));
+    const result = await response.json();
+    if (broker === 'The5ers') {
+      localStorage.setItem('the5ers_token', token);
     } else {
-      const errData = await response.json();
-      throw new Error(errData.error || "API Error");
+      field.value = '';
     }
+
+    const hadBroker = FOREX_ACCOUNTS.some(a => a.broker === broker);
+    await loadForexAccounts();
+    renderSidebarAccounts();
+    closeTokenModal();
+    // Lan dau ket noi san nay: mo tai khoan LIVE cua san. Con lai giu tai khoan dang xem
+    // (co the vua doi nhom, vd vua pass) va mo lai de cap nhat menu + header.
+    const first = FOREX_ACCOUNTS.find(a => a.broker === broker && a.group === 'live') ||
+                  FOREX_ACCOUNTS.find(a => a.broker === broker);
+    const nextId = !hadBroker && first ? first.id
+                 : (isForexAccount(currentAccountId) ? currentAccountId : (FOREX_ACCOUNTS[0] || {}).id);
+    if (nextId) switchAccount(nextId, null, { silent: true });
+
+    const accounts = result.accounts || [];
+    const failed = accounts.filter(a => a.error);
+    const fetched = accounts.filter(a => !a.error && !a.skipped);
+    const total = fetched.reduce((sum, a) => sum + (a.trades || 0), 0);
+    let message = `${broker}: ${accounts.length} tài khoản, tải mới ${fetched.length} tài khoản (${total} lệnh)`;
+    if (failed.length) message += `. Lỗi ${failed.length}: ${failed.map(a => '#' + a.login).join(', ')}`;
+    showToast(message, failed.length ? 'error' : 'success');
   } catch (err) {
-    console.error("Crawl error:", err);
-    showToast(`Fetch failed: ${err.message}`, "error");
-    
+    console.error('Loi cap nhat du lieu:', err.message);
+    showToast(`Cập nhật thất bại: ${err.message}`, 'error');
     document.getElementById('token-loading').style.display = 'none';
-    document.getElementById('token-input-form').style.display = 'block';
+    document.getElementById('token-input-form').style.display = 'flex';
   }
 }

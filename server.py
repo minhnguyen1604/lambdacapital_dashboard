@@ -8,7 +8,10 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 import re
-from datetime import datetime
+
+import ftmo_api
+import the5ers_api
+import stocks_api
 
 # Reconfigure stdout/stderr to support Vietnamese characters on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
@@ -25,13 +28,6 @@ DB_PATH = DB_FTMO_CHALLENGE
 DB_THE5ERS = DB_THE5ERS_CHALLENGE
 EXCEL_PATH = os.path.join('data', 'FTMO_10k_Challenge.xlsx')
 EXCEL_100K = os.path.join('data', 'FTMO_100k_1_Challenge.xlsx')
-
-# ID tai khoan tren he thong The5ers, dung de goi API /position/all/<id>.
-# Lay tu The5ers Hub: so hien duoi ten tai khoan (vi du "#26533802").
-THE5ERS_ACCOUNT_IDS = {
-    'challenge-the5ers-5k': '25739927',   # $5K High Stakes - Challenge
-    'the5ers-5k':           '26533802',   # $5K High Stakes - Funded
-}
 
 # Anh xa tuong minh account_id -> file Excel du phong.
 # Tranh viec so khop chuoi lam '100k' bi nham thanh '10k'.
@@ -192,256 +188,6 @@ def parse_excel_pure_python(excel_path):
         
     return trades
 
-def format_date_str(iso_str):
-    if not iso_str:
-        return None
-    try:
-        clean_str = iso_str.replace('T', ' ').replace('Z', '')
-        if '.' in clean_str:
-            clean_str = clean_str.split('.')[0]
-        return clean_str
-    except Exception:
-        return iso_str
-
-def parse_the5ers_trades(json_data):
-    items = []
-    if isinstance(json_data, list):
-        items = json_data
-    elif isinstance(json_data, dict):
-        data_content = json_data.get('data')
-        if isinstance(data_content, dict):
-            for k in ['results', 'positions', 'items', 'rows', 'history']:
-                if k in data_content and isinstance(data_content[k], list):
-                    items = data_content[k]
-                    break
-            if not items:
-                for val in data_content.values():
-                    if isinstance(val, list):
-                        items = val
-                        break
-        if not items:
-            for key in ['positions', 'results', 'items', 'rows', 'history', 'data']:
-                if key in json_data:
-                    if isinstance(json_data[key], list):
-                        items = json_data[key]
-                        break
-        if not items:
-            for val in json_data.values():
-                if isinstance(val, list):
-                    items = val
-                    break
-                    
-    trades = []
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-            
-        trade_id = item.get('id') or item.get('externalId') or item.get('_id')
-        if not trade_id:
-            continue
-            
-        symbol = item.get('symbol') or ''
-        direction = item.get('side') or item.get('direction') or 'BUY'
-        direction_str = str(direction).upper()
-        if 'SELL' in direction_str or 'SHORT' in direction_str:
-            direction_str = 'SELL'
-        else:
-            direction_str = 'BUY'
-            
-        open_time_raw = item.get('openDate') or item.get('createdAt')
-        close_time_raw = item.get('closeDate') or item.get('updatedAt')
-        
-        open_time = format_date_str(open_time_raw)
-        close_time = format_date_str(close_time_raw)
-        
-        trade_date = None
-        time_for_date = close_time or open_time
-        if time_for_date:
-            trade_date = time_for_date.split(' ')[0]
-            
-        profit = item.get('profitAndLoss') or item.get('profit') or 0.0
-        swap = item.get('swap') or 0.0
-        fee = item.get('fee') or item.get('commission') or 0.0
-        
-        try:
-            profit_val = float(profit)
-            swap_val = float(swap)
-            fee_val = float(fee)
-        except ValueError:
-            profit_val = 0.0
-            swap_val = 0.0
-            fee_val = 0.0
-            
-        net_profit = round(profit_val, 2)
-        
-        open_price = item.get('entry') or item.get('openPrice') or 0.0
-        close_price = item.get('exit') or item.get('closePrice') or 0.0
-        sl = item.get('sl') or item.get('stopLoss')
-        tp = item.get('tp') or item.get('takeProfit')
-        volume = item.get('quantity') or item.get('volume') or 0.1
-        pips = item.get('pips') or 0.0
-        
-        try:
-            sl_val = float(sl) if sl is not None else None
-            tp_val = float(tp) if tp is not None else None
-            open_price_val = float(open_price)
-            close_price_val = float(close_price)
-        except ValueError:
-            sl_val = None
-            tp_val = None
-            open_price_val = 0.0
-            close_price_val = 0.0
-            
-        # Parse duration
-        duration = 0
-        if open_time and close_time:
-            try:
-                o_dt = datetime.strptime(open_time, "%Y-%m-%d %H:%M:%S")
-                c_dt = datetime.strptime(close_time, "%Y-%m-%d %H:%M:%S")
-                duration = int((c_dt - o_dt).total_seconds())
-            except Exception:
-                try:
-                    metrics = item.get('tradeScore', {}).get('metrics', {})
-                    duration = int(metrics.get('durationMinutes', 0)) * 60
-                except Exception:
-                    duration = 0
-                    
-        rr = 2.0
-        if sl_val and open_price_val and abs(open_price_val - sl_val) > 0:
-            risk = abs(open_price_val - sl_val)
-            reward = abs(tp_val - open_price_val) if tp_val else abs(close_price_val - open_price_val)
-            calculated_rr = reward / risk
-            rr = round(min(max(calculated_rr, 0.5), 5.0), 1)
-            
-        trades.append({
-            'id': int(trade_id) if str(trade_id).isdigit() else trade_id,
-            'date': trade_date,
-            'symbol': str(symbol).upper(),
-            'direction': direction_str,
-            'amount': net_profit,
-            'rr': rr,
-            'duration': duration,
-            'open_time': open_time,
-            'close_time': close_time,
-            'volume': float(volume) if volume else 0.1,
-            'open_price': open_price_val,
-            'close_price': close_price_val,
-            'sl': sl_val,
-            'tp': tp_val,
-            'swap': swap_val,
-            'commission': fee_val,
-            'profit': profit_val,
-            'pips': float(pips) if pips else 0.0
-        })
-        
-    return trades
-
-def save_to_excel_openpyxl(trades, excel_path):
-    try:
-        import openpyxl
-        from openpyxl import Workbook
-    except ImportError:
-        print("Installing openpyxl dependency...")
-        import subprocess
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "openpyxl"])
-        import openpyxl
-        from openpyxl import Workbook
-        
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Trades"
-    
-    headers = [
-        'Mã số giao dịch', 'Mở', 'Lệnh', 'Khối lượng', 'Mã', 
-        'Giá mở lệnh', 'Cắt Lỗ', 'Chốt Lời', 'Đóng', 'Giá đóng lệnh', 
-        'Phí qua đêm', 'Tiền hoa hồng', 'Lợi nhuận', 'Píp', 'Thời lượng giao dịch tính bằng giây'
-    ]
-    ws.append(headers)
-    
-    for t in trades:
-        # QUAN TRONG - quy uoc cot 'Loi nhuan' phai GIONG file xuat cua FTMO: la loi nhuan GOP.
-        # API The5ers tra ve 'profitAndLoss' da tru swap va phi roi, nen phai cong nguoc lai,
-        # neu khong khi doc lai file (net = loi nhuan + swap + phi) se bi tru hai lan.
-        swap_val = float(t.get('swap') or 0.0)
-        fee_val = float(t.get('commission') or 0.0)
-        gross_profit = round(float(t.get('profit') or 0.0) - swap_val - fee_val, 2)
-        ws.append([
-            t.get('id'),
-            t.get('open_time') or t.get('date'),
-            t.get('direction'),
-            t.get('volume'),
-            t.get('symbol'),
-            t.get('open_price'),
-            t.get('sl'),
-            t.get('tp'),
-            t.get('close_time') or t.get('date'),
-            t.get('close_price'),
-            swap_val,
-            fee_val,
-            gross_profit,
-            t.get('pips'),
-            t.get('duration')
-        ])
-        
-    wb.save(excel_path)
-    print(f"Saved {len(trades)} trades to Excel: {excel_path}")
-
-def save_to_the5ers_db(trades, db_file=None, target_account_id='challenge-the5ers-5k'):
-    if not db_file:
-        db_file = DB_THE5ERS_CHALLENGE if 'challenge' in target_account_id else DB_THE5ERS_FUNDED
-    try:
-        conn = sqlite3.connect(db_file)
-        cursor = conn.cursor()
-        
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS the5ers_5k (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                account_id TEXT NOT NULL,
-                trade_id INTEGER,
-                open_time TEXT,
-                close_time TEXT,
-                type TEXT,
-                volume REAL,
-                symbol TEXT,
-                open_price REAL,
-                close_price REAL,
-                sl REAL,
-                tp REAL,
-                swap REAL,
-                commission REAL,
-                profit REAL,
-                net_profit REAL,
-                pips REAL,
-                rr REAL,
-                duration INTEGER
-            )
-        """)
-        
-        cursor.execute("DELETE FROM the5ers_5k WHERE account_id = ?", (target_account_id,))
-        
-        insert_data = []
-        for t in trades:
-            insert_data.append((
-                target_account_id, t['id'], t['open_time'], t['close_time'], t['direction'],
-                t['volume'], t['symbol'], t['open_price'], t['close_price'], t['sl'], t['tp'],
-                t['swap'], t['commission'], t['profit'], t['amount'], t['pips'], t['rr'], t['duration']
-            ))
-            
-        if insert_data:
-            cursor.executemany("""
-                INSERT INTO the5ers_5k (
-                    account_id, trade_id, open_time, close_time, type,
-                    volume, symbol, open_price, close_price, sl, tp,
-                    swap, commission, profit, net_profit, pips, rr, duration
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, insert_data)
-            
-        conn.commit()
-        conn.close()
-        print(f"Saved {len(trades)} trades to SQLite '{db_file}' database for '{target_account_id}'.")
-    except Exception as e:
-        print(f"Error saving to {db_file} database: {e}")
-
 class CustomHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         # Mute logging to keep stdout cleaner
@@ -460,11 +206,14 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         if parsed_url.path == '/api/trades':
             self.handle_api_trades(parsed_url)
             return
-        elif parsed_url.path == '/api/stock/tickers':
-            self.handle_api_stock_tickers(parsed_url)
+        elif parsed_url.path == '/api/accounts':
+            self.handle_api_accounts()
             return
-        elif parsed_url.path == '/api/stock/backtest':
-            self.handle_api_stock_backtest(parsed_url)
+        elif parsed_url.path in ('/api/stocks/signals', '/api/stocks/portfolio'):
+            self.handle_api_stocks(parsed_url.path.rsplit('/', 1)[1])
+            return
+        elif parsed_url.path == '/api/stocks/update':
+            self.send_json({'update': stocks_api.update_status()})
             return
             
         super().do_GET()
@@ -472,16 +221,65 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         parsed_url = urllib.parse.urlparse(self.path)
         
-        # API Endpoint: POST /api/the5ers/update-token
-        if parsed_url.path == '/api/the5ers/update-token':
-            self.handle_the5ers_update_token()
+        # API: POST /api/ftmo/sync, POST /api/the5ers/sync (body {"token": ...})
+        if parsed_url.path == '/api/ftmo/sync':
+            self.handle_sync(ftmo_api.sync, ftmo_api.FtmoError, 'FTMO')
+            return
+        if parsed_url.path == '/api/the5ers/sync':
+            self.handle_sync(the5ers_api.sync, the5ers_api.The5ersError, 'The5ers')
+            return
+        if parsed_url.path == '/api/stocks/update':
+            self.handle_stocks_update()
             return
             
         self.send_error(404, "Not Found")
 
+    def send_json(self, data, status=200, extra_headers=None):
+        body = json.dumps(data, ensure_ascii=False).encode('utf-8')
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', len(body))
+        for k, v in (extra_headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def handle_api_accounts(self):
+        accounts = []
+        try:
+            accounts.extend(ftmo_api.list_accounts())
+        except Exception as e:
+            print(f"[LOI] Khong doc duoc danh sach tai khoan FTMO: {e}")
+        try:
+            accounts.extend(the5ers_api.list_accounts())
+        except Exception as e:
+            print(f"[LOI] Khong doc duoc danh sach tai khoan The5ers: {e}")
+        self.send_json(accounts)
+
+    def handle_sync(self, sync_fn, error_cls, broker):
+        """Nhan token, goi API cua san de tai moi tai khoan + lenh. Token khong duoc in ra log."""
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+            payload = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
+            self.send_json(sync_fn(payload.get('token') or ''))
+        except error_cls as e:
+            print(f"[{broker}] {e}")
+            self.send_json({'error': str(e)}, status=e.status)
+        except Exception as e:
+            print(f"[{broker}] Loi khong mong doi: {type(e).__name__}: {e}")
+            self.send_json({'error': f"Lỗi khi lấy dữ liệu {broker}: {e}"}, status=500)
+
     def handle_api_trades(self, parsed_url):
         query_params = urllib.parse.parse_qs(parsed_url.query)
         account_id = query_params.get('account', ['ftmo-10k'])[0]
+
+        # Tai khoan lay qua API: 'ftmo-<login>' va 'the5ers-<so tai khoan>'
+        m = re.fullmatch(r'(ftmo|the5ers)-(\d{5,})', account_id)
+        if m:
+            api = ftmo_api if m.group(1) == 'ftmo' else the5ers_api
+            trades = api.get_trades(m.group(2))
+            self.send_json(trades, extra_headers={'X-Data-Source': 'db' if trades else 'empty'})
+            return
         
         trades = []
         db_success = False
@@ -578,342 +376,41 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(response_data)
 
-    def handle_api_stock_tickers(self, parsed_url):
-        db_path = 'd:/quant_trading/data_prices.db'
-        tickers = []
+    # ------------------------------------------------------------ Cổ phiếu (quant-trading)
+    def stocks_payload(self, part):
+        state = stocks_api.get_state()
+        meta = {k: state.get(k) for k in ('market', 'portfolio_start', 'computed_at', 'quant_dir')}
+        meta['update'] = stocks_api.update_status()
+        meta['universe_count'] = len(state.get('universe') or [])
+        services = []
+        for sv in state.get('services', []):
+            base = {k: sv.get(k) for k in ('key', 'name', 'pair', 'freq', 'data_date', 'max_positions', 'stop_loss_pct')}
+            if part == 'signals':
+                base['signals'] = sv.get('signals')
+                base['positions'] = [{k: p.get(k) for k in ('ticker', 'price', 'ema_vs_wma_pct', 'action', 'pl_pct', 'stop_price')}
+                                     for p in sv.get('positions', [])]
+            else:
+                base.update({k: v for k, v in sv.items() if k != 'signals'})
+            services.append(base)
+        meta['services'] = services
+        return meta
+
+    def handle_api_stocks(self, part):
         try:
-            if os.path.exists(db_path):
-                conn = sqlite3.connect(db_path)
-                cursor = conn.cursor()
-                cursor.execute("""
-                    SELECT Ticker, Sector, Industry 
-                    FROM daily_prices 
-                    GROUP BY Ticker 
-                    ORDER BY Ticker ASC
-                """)
-                rows = cursor.fetchall()
-                for row in rows:
-                    ticker_name = row[0]
-                    symbol = ticker_name.replace('.VN', '') if ticker_name else ''
-                    tickers.append({
-                        'symbol': symbol,
-                        'fullname': ticker_name,
-                        'sector': row[1] or 'Unknown',
-                        'industry': row[2] or 'Unknown'
-                    })
-                conn.close()
+            self.send_json(self.stocks_payload(part))
+        except stocks_api.StocksError as e:
+            self.send_json({'error': str(e), 'update': stocks_api.update_status()}, status=503)
         except Exception as e:
-            print(f"Error querying tickers database: {e}")
-            self.send_error(500, f"Database error: {e}")
+            print(f"[Cổ phiếu] Lỗi: {e}")
+            self.send_json({'error': f'Lỗi máy chủ: {e}', 'update': stocks_api.update_status()}, status=500)
+
+    def handle_stocks_update(self):
+        try:
+            started = stocks_api.start_update()
+        except stocks_api.StocksError as e:
+            self.send_json({'error': str(e)}, status=503)
             return
-
-        response_data = json.dumps(tickers).encode('utf-8')
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', len(response_data))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.end_headers()
-        self.wfile.write(response_data)
-
-    def handle_api_stock_backtest(self, parsed_url):
-        query_params = urllib.parse.parse_qs(parsed_url.query)
-        ticker = query_params.get('ticker', ['HAH'])[0].strip().upper()
-        timeframe = query_params.get('timeframe', ['D'])[0].strip().upper()
-        start_date = query_params.get('start', ['2024-01-01'])[0].strip()
-        end_date = query_params.get('end', ['2026-06-09'])[0].strip()
-        initial_balance = float(query_params.get('initial_balance', [100000000.0])[0])
-        commission = float(query_params.get('commission', [0.1])[0])
-
-        commission_mult = commission / 100.0
-
-        try:
-            import pandas as pd
-            import numpy as np
-            from backtesting import Backtest, Strategy
-            from backtesting.lib import crossover
-
-            def calculate_ema(values, period):
-                return pd.Series(values).ewm(span=period, adjust=False).mean().values
-
-            def calculate_wma(values, period):
-                values_series = pd.Series(values)
-                weights = np.arange(1, period + 1)
-                return values_series.rolling(period).apply(lambda p: np.dot(p, weights) / weights.sum(), raw=True).values
-
-            class EmaWmaCrossover(Strategy):
-                ema_period = 9
-                wma_period = 45
-
-                def init(self):
-                    self.ema = self.I(calculate_ema, self.data.Close, self.ema_period)
-                    self.wma = self.I(calculate_wma, self.data.Close, self.wma_period)
-
-                def next(self):
-                    if crossover(self.ema, self.wma):
-                        self.buy()
-                    elif crossover(self.wma, self.ema):
-                        self.position.close()
-
-            db_path = 'd:/quant_trading/data_prices.db'
-            table_name = 'daily_prices' if timeframe == 'D' else 'weekly_prices'
-            
-            ticker_query = ticker if ticker.endswith('.VN') else f"{ticker}.VN"
-            
-            if not os.path.exists(db_path):
-                self.send_error(404, "Prices database not found")
-                return
-
-            conn = sqlite3.connect(db_path)
-            df = pd.read_sql_query(
-                f"SELECT Date, Open, High, Low, Close, Volume FROM {table_name} "
-                f"WHERE Ticker = ? AND Date >= ? AND Date <= ? ORDER BY Date ASC",
-                conn, params=(ticker_query, start_date, end_date)
-            )
-            conn.close()
-
-            if df.empty or len(df) < 45:
-                response_data = json.dumps({'error': 'No data found or insufficient data (need >= 45 periods)'}).encode('utf-8')
-                self.send_response(400)
-                self.send_header('Content-Type', 'application/json')
-                self.send_header('Content-Length', len(response_data))
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(response_data)
-                return
-
-            prices_list = []
-            for _, row in df.iterrows():
-                prices_list.append({
-                    'date': row['Date'],
-                    'o': float(row['Open']),
-                    'h': float(row['High']),
-                    'l': float(row['Low']),
-                    'c': float(row['Close']),
-                    'v': float(row['Volume'])
-                })
-
-            df['Date'] = pd.to_datetime(df['Date'])
-            df.set_index('Date', inplace=True)
-            df.sort_index(inplace=True)
-            
-            df = df[['Open', 'High', 'Low', 'Close', 'Volume']]
-            for col in df.columns:
-                df[col] = pd.to_numeric(df[col], errors='coerce')
-            df.dropna(inplace=True)
-
-            if len(df) < 45:
-                response_data = json.dumps({'error': 'Insufficient valid data rows after clean'}).encode('utf-8')
-                self.send_response(400)
-                self.send_header('Content-Type', 'application/json')
-                self.send_header('Content-Length', len(response_data))
-                self.send_header('Access-Control-Allow-Origin', '*')
-                self.end_headers()
-                self.wfile.write(response_data)
-                return
-
-            bt = Backtest(df, EmaWmaCrossover, cash=initial_balance, commission=commission_mult)
-            stats = bt.run()
-
-            def clean_val(val):
-                if pd.isna(val) or val == np.inf or val == -np.inf:
-                    return None
-                if hasattr(val, 'item'):
-                    return val.item()
-                return val
-
-            metrics = {
-                'Start_Date': stats['Start'].strftime('%Y-%m-%d') if pd.notna(stats['Start']) else None,
-                'End_Date': stats['End'].strftime('%Y-%m-%d') if pd.notna(stats['End']) else None,
-                'Duration_Days': clean_val(stats['Duration'].days) if pd.notna(stats['Duration']) else None,
-                'Exposure_Time_Pct': clean_val(stats['Exposure Time [%]']),
-                'Equity_Final': clean_val(stats['Equity Final [$]']),
-                'Equity_Peak': clean_val(stats['Equity Peak [$]']),
-                'Return_Pct': clean_val(stats['Return [%]']),
-                'Buy_Hold_Return_Pct': clean_val(stats['Buy & Hold Return [%]']),
-                'Return_Ann_Pct': clean_val(stats['Return (Ann.) [%]']),
-                'Volatility_Ann_Pct': clean_val(stats['Volatility (Ann.) [%]']),
-                'Sharpe_Ratio': clean_val(stats['Sharpe Ratio']),
-                'Sortino_Ratio': clean_val(stats['Sortino Ratio']),
-                'Calmar_Ratio': clean_val(stats['Calmar Ratio']),
-                'Max_Drawdown_Pct': clean_val(stats['Max. Drawdown [%]']),
-                'Avg_Drawdown_Pct': clean_val(stats['Avg. Drawdown [%]']),
-                'Max_Drawdown_Duration_Days': clean_val(stats['Max. Drawdown Duration'].days) if pd.notna(stats['Max. Drawdown Duration']) else None,
-                'Avg_Drawdown_Duration_Days': clean_val(stats['Avg. Drawdown Duration'].days) if pd.notna(stats['Avg. Drawdown Duration']) else None,
-                'Num_Trades': int(stats['# Trades']) if pd.notna(stats['# Trades']) else 0,
-                'Win_Rate_Pct': clean_val(stats['Win Rate [%]']),
-                'Best_Trade_Pct': clean_val(stats['Best Trade [%]']),
-                'Worst_Trade_Pct': clean_val(stats['Worst Trade [%]']),
-                'Avg_Trade_Pct': clean_val(stats['Avg. Trade [%]']),
-                'Max_Trade_Duration_Days': clean_val(stats['Max. Trade Duration'].days) if pd.notna(stats['Max. Trade Duration']) else None,
-                'Avg_Trade_Duration_Days': clean_val(stats['Avg. Trade Duration'].days) if pd.notna(stats['Avg. Trade Duration']) else None,
-                'Profit_Factor': clean_val(stats['Profit Factor']),
-                'Expectancy_Pct': clean_val(stats['Expectancy [%]']),
-                'SQN': clean_val(stats['SQN'])
-            }
-
-            trades_list = []
-            trades_df = stats['_trades']
-            for _, row in trades_df.iterrows():
-                trades_list.append({
-                    'entry_time': row['EntryTime'].strftime('%Y-%m-%d'),
-                    'exit_time': row['ExitTime'].strftime('%Y-%m-%d'),
-                    'entry_price': clean_val(row['EntryPrice']),
-                    'exit_price': clean_val(row['ExitPrice']),
-                    'pnl': clean_val(row['PnL']),
-                    'return_pct': clean_val(row['ReturnPct'] * 100)
-                })
-
-            result_json = {
-                'prices': prices_list,
-                'metrics': metrics,
-                'trades': trades_list
-            }
-
-            response_data = json.dumps(result_json).encode('utf-8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', len(response_data))
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(response_data)
-
-        except Exception as e:
-            print(f"Error executing backtest: {e}")
-            self.send_error(500, f"Backtest execution error: {e}")
-
-    def handle_the5ers_update_token(self):
-        import urllib.request
-        import urllib.error
-        
-        try:
-            content_length = int(self.headers['Content-Length'])
-            post_data = self.rfile.read(content_length)
-            payload = json.loads(post_data.decode('utf-8'))
-            token = payload.get('token')
-            
-            if not token:
-                raise ValueError("Token is required")
-                
-            # Xac dinh tai khoan dich truoc khi crawl de goi dung ID tren The5ers
-            parsed_url = urllib.parse.urlparse(self.path)
-            query_params = urllib.parse.parse_qs(parsed_url.query)
-            target_acc = query_params.get('account', [payload.get('account', 'challenge-the5ers-5k')])[0]
-            
-            account_id = THE5ERS_ACCOUNT_IDS.get(target_acc)
-            if not account_id:
-                raise ValueError(
-                    f"Chua cau hinh ID The5ers cho tai khoan '{target_acc}'. "
-                    f"Them vao THE5ERS_ACCOUNT_IDS trong server.py."
-                )
-            print(f"Tai khoan dich: {target_acc} -> ID The5ers #{account_id}")
-            
-            trades = []
-            crawled_ids = set()
-            page = 1
-            max_pages = 100
-            
-            print(f"Crawl position requests starting for The5ers account {account_id}...")
-            
-            while page <= max_pages:
-                url = f"https://api.the5ers.com/position/all/{account_id}?page={page}&limit=100"
-                print(f"   -> Crawling page {page}...")
-                
-                req = urllib.request.Request(url)
-                req.add_header('Authorization', f"Bearer {token}")
-                req.add_header('x-brand', '5ers')
-                req.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-                req.add_header('Accept', 'application/json')
-                
-                try:
-                    with urllib.request.urlopen(req) as response:
-                        res_data = response.read().decode('utf-8')
-                        json_response = json.loads(res_data)
-                        
-                        page_trades = parse_the5ers_trades(json_response)
-                        if not page_trades:
-                            print(f"      No trades returned on page {page}. Stopping crawl.")
-                            break
-                            
-                        # Add new trades and prevent duplicates
-                        new_trades_count = 0
-                        for t in page_trades:
-                            t_id = t['id']
-                            if t_id not in crawled_ids:
-                                crawled_ids.add(t_id)
-                                trades.append(t)
-                                new_trades_count += 1
-                                
-                        print(f"      Page {page} returned {len(page_trades)} trades ({new_trades_count} new). Total so far: {len(trades)}")
-                        
-                        # If page returned no new trades, we can stop
-                        if new_trades_count == 0:
-                            print("      All trades on this page were already processed. Stopping crawl.")
-                            break
-                except urllib.error.HTTPError as e:
-                    # If we get a 404 or other errors on subsequent pages, stop crawling gracefully
-                    print(f"      HTTP Error on page {page}: {e.code} - {e.reason}. Stopping crawl.")
-                    if page == 1:
-                        # If the very first page failed, raise the error to return to client
-                        raise e
-                    break
-                except Exception as e:
-                    print(f"      Error on page {page}: {e}. Stopping crawl.")
-                    if page == 1:
-                        raise e
-                    break
-                    
-                page += 1
-                
-            is_challenge = 'challenge' in target_acc
-            excel_filename = 'the5ers_5k_Challenge.xlsx' if is_challenge else 'the5ers_5k_Funded.xlsx'
-            db_file = DB_THE5ERS_CHALLENGE if is_challenge else DB_THE5ERS_FUNDED
-
-            if trades:
-                # Create data directory if not exists
-                os.makedirs('data', exist_ok=True)
-                
-                # 1. Save to Excel file
-                save_to_excel_openpyxl(trades, os.path.join('data', excel_filename))
-                
-                # 2. Save to SQLite DB table 'the5ers_5k'
-                save_to_the5ers_db(trades, db_file=db_file, target_account_id=target_acc)
-            
-            # Format response for frontend
-            formatted = []
-            for t in trades:
-                formatted.append({
-                    'id': t['id'],
-                    'date': t['date'],
-                    'symbol': t['symbol'],
-                    'direction': t['direction'],
-                    'amount': t['amount'],
-                    'rr': t['rr'],
-                    'duration': t['duration']
-                })
-                
-            response_bytes = json.dumps(formatted).encode('utf-8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'application/json; charset=utf-8')
-            self.send_header('Content-Length', len(response_bytes))
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(response_bytes)
-            print(f"Crawl completed successfully: {len(trades)} trades processed across {page-1} pages.")
-                
-        except urllib.error.HTTPError as e:
-            print(f"HTTP Error calling The5ers API: {e.code} - {e.reason}")
-            self.send_response(e.code)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({"error": f"API Error: {e.reason}"}).encode('utf-8'))
-        except Exception as e:
-            print(f"Error crawling The5ers: {e}")
-            self.send_response(500)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+        self.send_json({'started': started, 'update': stocks_api.update_status()})
 
 def run_server():
     # Tu dong quet va cap nhat du lieu tu file Excel vao database khi khoi dong
@@ -924,8 +421,10 @@ def run_server():
         print(f"[LOI] Khong the tu dong cap nhat database tu Excel: {e}")
 
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), CustomHandler) as httpd:
+    # Nhiều luồng: việc tính tín hiệu cổ phiếu (vài giây) không chặn các trang khác
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    socketserver.ThreadingTCPServer.daemon_threads = True
+    with socketserver.ThreadingTCPServer(("", PORT), CustomHandler) as httpd:
         print(f"Server is running at: http://localhost:{PORT}")
         try:
             httpd.serve_forever()

@@ -2112,3 +2112,274 @@ select.config-control {
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(255, 122, 0, 0.35);
 }
+
+/* ===== Tai khoan Forex: nhom LIVE / Dang thi / Da ket thuc ===== */
+.account-group-header {
+  padding: 8px 14px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.account-group-header.group-live { color: #047857; }
+.account-group-header.group-challenge { color: #c2410c; }
+.account-group-header .nav-item-chevron { transition: transform 0.25s ease; }
+.account-group-header.collapsed .nav-item-chevron { transform: rotate(-90deg); }
+.account-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-group-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.group-live .account-group-dot { box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
+.account-group-count {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 1px 7px;
+  letter-spacing: 0;
+}
+.account-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.account-item-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.account-name { font-weight: 600; }
+.account-login {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.account-stage {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.account-item.active .account-stage,
+.account-item.active .account-login { color: var(--accent-orange-text); }
+.account-empty {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 4px 12px 8px;
+}
+
+/* Header: nhan vong thi + thoi diem cap nhat + nut cap nhat */
+.account-stage-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  background: rgba(148, 163, 184, 0.15);
+  color: #475569;
+}
+.account-stage-badge.stage-live { background: rgba(5, 150, 105, 0.1); color: #047857; }
+.account-stage-badge.stage-challenge { background: rgba(255, 122, 0, 0.1); color: #c2410c; }
+.last-sync-label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.sync-trigger { color: var(--accent-orange-text); }
+.sync-trigger:hover { border-color: rgba(255, 122, 0, 0.35); }
+
+/* Huong dan lay token */
+.token-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #334155;
+  text-align: left;
+}
+.token-steps b { color: #0f172a; }
+.token-note {
+  font-size: 0.74rem;
+  color: #c2410c;
+  line-height: 1.4;
+  text-align: left;
+}
+#token-modal .token-modal-card { max-width: 560px; }
+.token-broker-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  align-self: flex-start;
+}
+.token-broker-tabs button {
+  border: none;
+  background: transparent;
+  padding: 6px 16px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.token-broker-tabs button.active {
+  background: #fff;
+  color: var(--accent-orange-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Header co them nhan vong thi + gio cap nhat: cho phep xuong dong khi man hinh hep */
+.content-header {
+  height: auto;
+  min-height: var(--header-height);
+  flex-wrap: wrap;
+  row-gap: 10px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.content-header > div:first-child { flex: 1 1 320px; min-width: 0; }
+#header-breadcrumbs-container { flex-wrap: wrap; row-gap: 6px; min-width: 0; }
+.header-actions { flex-wrap: wrap; row-gap: 8px; }
+
+/* Tai khoan tam khoa (vd The5ers khoa vi vuot so tai khoan cung loai): con so du, chi tam dung */
+.account-paused .account-state { color: #b45309; font-weight: 700; }
+.account-paused .account-name { color: var(--text-muted); }
+.account-stage-badge.stage-paused { background: rgba(180, 83, 9, 0.1); color: #b45309; }
+
+/* ===================== Cổ phiếu: Tín hiệu / Danh mục (stocks.js) ===================== */
+.stk-toolbar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.stk-toolbar-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.stk-data-info { font-size: 0.85rem; color: var(--text-muted); }
+.stk-data-info b { color: var(--text-primary); }
+.stk-update-btn { display: inline-flex; align-items: center; gap: 8px; }
+.stk-update-btn:disabled { opacity: 0.6; cursor: wait; }
+.stk-content { display: flex; flex-direction: column; gap: 20px; }
+
+.stk-alert {
+  border-radius: var(--border-radius-md);
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  border: 1px solid var(--border-glass-active);
+}
+.stk-alert small { display: block; margin-top: 4px; color: var(--text-muted); }
+.stk-alert.info { background: rgba(37, 99, 235, 0.06); border-color: rgba(37, 99, 235, 0.25); }
+.stk-alert.warn { background: var(--accent-orange-glow); border-color: rgba(255, 122, 0, 0.35); }
+.stk-alert.error { background: var(--danger-glow); border-color: rgba(225, 29, 72, 0.3); }
+.stk-progress { margin-top: 8px; height: 6px; background: rgba(15, 23, 42, 0.08); border-radius: 3px; overflow: hidden; }
+.stk-progress span { display: block; height: 100%; background: var(--accent-orange); transition: width 0.4s ease; }
+
+.stk-kpis { grid-template-columns: repeat(4, 1fr); }
+.stk-kpis .kpi-value { font-size: 1.35rem; }
+.stk-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+.stk-note { font-size: 0.85rem; color: var(--text-muted); margin-top: -8px; }
+.stk-none { font-size: 0.88rem; color: var(--text-muted); padding: 6px 0; }
+.stk-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stk-action-box {
+  border: 1px solid var(--border-glass-active);
+  border-radius: var(--border-radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stk-action-box.sell { border-left: 4px solid var(--danger); }
+.stk-action-box.buy { border-left: 4px solid var(--success); }
+.stk-action-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: var(--text-secondary); }
+.stk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.stk-chip {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: rgba(15, 23, 42, 0.05);
+}
+.stk-chip.sell { background: var(--danger-glow); color: var(--danger-text); }
+.stk-chip.buy { background: var(--success-glow); color: var(--success-text); }
+
+.stk-table-wrap { width: 0; min-width: 100%; overflow-x: auto; border: 1px solid var(--border-glass); border-radius: var(--border-radius-md); }
+.stk-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; white-space: nowrap; }
+.stk-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid var(--border-glass-active);
+}
+.stk-table td { padding: 9px 12px; border-bottom: 1px solid var(--border-glass); color: var(--text-secondary); }
+.stk-table tbody tr:hover { background: rgba(255, 122, 0, 0.03); }
+.stk-table tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: none; background: rgba(0, 0, 0, 0.02); }
+.stk-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.stk-table .positive { color: var(--success-text); }
+.stk-table .negative { color: var(--danger-text); }
+.stk-ticker { font-weight: 700; color: var(--text-primary) !important; }
+.stk-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 50px;
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text-secondary);
+}
+.stk-badge.sell { background: var(--danger-glow); color: var(--danger-text); }
+.stk-badge.near { background: var(--accent-orange-glow); color: var(--accent-orange-text); }
+.stk-badge.hold { background: rgba(15, 23, 42, 0.05); color: var(--text-secondary); }
+.stk-badge.buy { background: var(--success-glow); color: var(--success-text); }
+.stk-badge.muted { color: var(--text-muted); }
+
+.stk-chart-box { position: relative; height: 300px; }
+.stk-sim-note {
+  font-size: 0.86rem;
+  padding: 10px 16px;
+  border-radius: var(--border-radius-md);
+  background: rgba(37, 99, 235, 0.05);
+  border: 1px dashed rgba(37, 99, 235, 0.3);
+  color: var(--text-secondary);
+}
+.stk-rules { font-size: 0.8rem; line-height: 1.6; color: var(--text-muted); padding: 0 4px; }
+.stk-rules code { font-size: 0.78rem; }
+
+.stk-loading, .stk-empty { align-items: center; text-align: center; color: var(--text-secondary); padding: 48px 24px; }
+.stk-loading small { color: var(--text-muted); }
+.stk-empty-title { font-weight: 700; color: var(--text-primary); }
+.stk-spinner {
+  width: 28px; height: 28px;
+  border: 3px solid rgba(255, 122, 0, 0.2);
+  border-top-color: var(--accent-orange);
+  border-radius: 50%;
+  animation: stk-spin 0.9s linear infinite;
+}
+@keyframes stk-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 1024px) {
+  .stk-kpis { grid-template-columns: repeat(2, 1fr); }
+  .stk-two-col { grid-template-columns: 1fr; }
+}

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20260711">
+  <link rel="stylesheet" href="style.css?v=20261209">
   <!-- Chart.js for high-fidelity data visualization -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
@@ -19,7 +19,7 @@
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
       <!-- Elegant sidebar collapse tab -->
-      <button class="sidebar-edge-tab" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle Sidebar">
+      <button class="sidebar-edge-tab" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Thu gọn / mở rộng thanh bên">
         <svg class="sidebar-edge-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
@@ -36,7 +36,7 @@
       </div>
       
       <nav class="nav-menu">
-        <div class="nav-section-title">Menu</div>
+        <div class="nav-section-title">Điều hướng</div>
         
         <!-- Forex Menu Item -->
         <div>
@@ -50,7 +50,7 @@
                 <path d="M3 21l9-9"></path>
                 <circle cx="12" cy="12" r="2.5" fill="none"></circle>
               </svg>
-              <span>Forex</span>
+              <span>Ngoại hối</span>
             </div>
             <span class="nav-item-chevron">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -60,85 +60,12 @@
           </div>
           
           <div class="nav-sub-list" id="forex-sub">
-            <!-- Challenge Accounts -->
-            <div class="nav-sub-item" id="nav-challenge-accounts" onclick="toggleNavGroup('challenge-nested')">
-              <span>Challenge Accounts</span>
-              <span class="nav-item-chevron">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </span>
-            </div>
-            
-            <div class="nav-nested-list" id="challenge-nested">
-              <!-- FTMO -->
-              <div style="margin-bottom: 4px;">
-                <div class="nav-nested-item" style="font-weight: 600; color: var(--text-secondary); pointer-events: none; padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                  <span style="display:inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-orange);"></span>
-                  FTMO
-                </div>
-                <div style="padding-left: 10px; display: flex; flex-direction: column; gap: 2px;">
-                  <div class="nav-nested-item active" id="acc-challenge-ftmo-10k" onclick="switchAccount('challenge-ftmo-10k', 'Forex / Challenge Accounts / FTMO / 10k')">FTMO 10k</div>
-                  <div class="nav-nested-item" id="acc-challenge-ftmo-100k-1" onclick="switchAccount('challenge-ftmo-100k-1', 'Forex / Challenge Accounts / FTMO / 100k #1')">FTMO 100k #1</div>
-                  <div class="nav-nested-item" id="acc-challenge-ftmo-100k-2" onclick="switchAccount('challenge-ftmo-100k-2', 'Forex / Challenge Accounts / FTMO / 100k #2')">FTMO 100k #2</div>
-                  <div class="nav-nested-item" id="acc-challenge-ftmo-100k-3" onclick="switchAccount('challenge-ftmo-100k-3', 'Forex / Challenge Accounts / FTMO / 100k #3')">FTMO 100k #3</div>
-                  <div class="nav-nested-item" id="acc-challenge-ftmo-100k-4" onclick="switchAccount('challenge-ftmo-100k-4', 'Forex / Challenge Accounts / FTMO / 100k #4')">FTMO 100k #4</div>
-                </div>
-              </div>
-              
-              <!-- The5ers -->
-              <div>
-                <div class="nav-nested-item" style="font-weight: 600; color: var(--text-secondary); pointer-events: none; padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                  <span style="display:inline-block; width: 4px; height: 4px; border-radius: 50%; background: #3b82f6;"></span>
-                  The5ers
-                </div>
-                <div style="padding-left: 10px; display: flex; flex-direction: column; gap: 2px;">
-                  <div class="nav-nested-item" id="acc-challenge-the5ers-5k" onclick="switchAccount('challenge-the5ers-5k', 'Forex / Challenge Accounts / The5ers / 5k')">The5ers 5k</div>
-                </div>
-              </div>
-            </div>
+            <!-- Tai khoan Forex: dung tu /api/accounts trong app.js (LIVE / DANG THI / DA KET THUC) -->
+            <div id="forex-account-groups"></div>
 
-            <!-- Funded Accounts -->
-            <div class="nav-sub-item" id="nav-taikhoanquy" onclick="toggleNavGroup('tkq-nested')">
-              <span>Funded Accounts</span>
-              <span class="nav-item-chevron">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </span>
-            </div>
-            
-            <div class="nav-nested-list" id="tkq-nested">
-              <!-- FTMO -->
-              <div style="margin-bottom: 4px;">
-                <div class="nav-nested-item" style="font-weight: 600; color: var(--text-secondary); pointer-events: none; padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                  <span style="display:inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-orange);"></span>
-                  FTMO
-                </div>
-                <div style="padding-left: 10px; display: flex; flex-direction: column; gap: 2px;">
-                  <div class="nav-nested-item" id="acc-ftmo-10k" onclick="switchAccount('ftmo-10k', 'Forex / Funded Accounts / FTMO / 10k')">FTMO 10k</div>
-                  <div class="nav-nested-item" id="acc-ftmo-100k-1" onclick="switchAccount('ftmo-100k-1', 'Forex / Funded Accounts / FTMO / 100k #1')">FTMO 100k #1</div>
-                  <div class="nav-nested-item" id="acc-ftmo-100k-2" onclick="switchAccount('ftmo-100k-2', 'Forex / Funded Accounts / FTMO / 100k #2')">FTMO 100k #2</div>
-                  <div class="nav-nested-item" id="acc-ftmo-100k-3" onclick="switchAccount('ftmo-100k-3', 'Forex / Funded Accounts / FTMO / 100k #3')">FTMO 100k #3</div>
-                  <div class="nav-nested-item" id="acc-ftmo-100k-4" onclick="switchAccount('acc-ftmo-100k-4', 'Forex / Funded Accounts / FTMO / 100k #4')">FTMO 100k #4</div>
-                </div>
-              </div>
-              
-              <!-- The5ers -->
-              <div>
-                <div class="nav-nested-item" style="font-weight: 600; color: var(--text-secondary); pointer-events: none; padding-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                  <span style="display:inline-block; width: 4px; height: 4px; border-radius: 50%; background: #3b82f6;"></span>
-                  The5ers
-                </div>
-                <div style="padding-left: 10px; display: flex; flex-direction: column; gap: 2px;">
-                  <div class="nav-nested-item" id="acc-the5ers-5k" onclick="switchAccount('the5ers-5k', 'Forex / Funded Accounts / The5ers / 5k')">The5ers 5k</div>
-                </div>
-              </div>
-            </div>
-            
-            <!-- Personal Accounts -->
-            <div class="nav-sub-item" id="acc-personal-1" onclick="switchAccount('personal-1', 'Forex / Personal Accounts')">
-              <span>Personal Accounts</span>
+            <!-- Tai khoan ca nhan -->
+            <div class="nav-sub-item" id="acc-personal-1" onclick="switchAccount('personal-1', 'Ngoại hối / Tài khoản cá nhân')">
+              <span>Tài khoản cá nhân</span>
             </div>
 
           </div>
@@ -154,7 +81,7 @@
                 <line x1="12" y1="20" x2="12" y2="4"></line>
                 <line x1="6" y1="20" x2="6" y2="14"></line>
               </svg>
-              <span>Stocks</span>
+              <span>Cổ phiếu</span>
             </div>
             <span class="nav-item-chevron">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -164,17 +91,17 @@
           </div>
           
           <div class="nav-sub-list" id="stock-sub" style="max-height: 0px;">
-            <div class="nav-sub-item" id="nav-stock-backtest" onclick="switchStockSidebarTab('backtest', 'Stocks / Backtest')">
-              <span>Backtest</span>
+            <div class="nav-sub-item" id="nav-stock-signals" onclick="switchStockSidebarTab('signals')">
+              <span>Tín hiệu</span>
             </div>
-            <div class="nav-sub-item" id="nav-stock-signals" onclick="switchStockSidebarTab('signals-portfolio', 'Stocks / Signals and Portfolio')">
-              <span>Signals & Portfolio</span>
+            <div class="nav-sub-item" id="nav-stock-portfolio" onclick="switchStockSidebarTab('portfolio')">
+              <span>Danh mục</span>
             </div>
           </div>
         </div>
         
         <!-- Overview Menu Item -->
-        <div class="nav-item" id="nav-summary" onclick="switchMainView('summary', 'Overview')">
+        <div class="nav-item" id="nav-summary" onclick="switchMainView('summary', 'Tổng quan')">
           <div class="nav-item-icon">
             <!-- Dashboard Icon -->
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -183,7 +110,7 @@
               <rect x="14" y="12" width="7" height="9"></rect>
               <rect x="3" y="16" width="7" height="5"></rect>
             </svg>
-            <span>Overview</span>
+            <span>Tổng quan</span>
           </div>
         </div>
       </nav>
@@ -196,27 +123,22 @@
         <div style="display: flex; align-items: center; gap: 24px; width: 100%;">
           <div id="header-breadcrumbs-container" style="display: flex; align-items: center; gap: 14px;">
             <div class="breadcrumbs breadcrumb-container">
-              <span class="breadcrumb-active" id="current-breadcrumb-path">Forex / Challenge Accounts / FTMO / 10k</span>
+              <span class="breadcrumb-active" id="current-breadcrumb-path">Ngoại hối</span>
             </div>
-          </div>
-          
-          <!-- Stock Search Input (only visible in Stock view) -->
-          <div id="header-stock-search" class="header-stock-search-container" style="display: none;">
-            <div class="search-input-wrapper">
-              <input type="text" id="stock-search-input" value="HAH" placeholder="Search stock symbol (e.g. HAH, SSI, HPG, FPT)..." 
-                     onkeyup="handleStockSearchKeyup(event)" onfocus="showStockSearchSuggestions()" onblur="hideStockSearchSuggestions()">
-              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </div>
-            <div id="stock-search-suggestions" class="stock-suggestions-dropdown" style="display: none;">
-              <!-- Suggestions populated dynamically -->
-            </div>
+            <span class="account-stage-badge" id="header-stage-badge" style="display:none;"></span>
           </div>
         </div>
         <!-- Date Range Filter -->
         <div class="header-actions" style="position: relative;">
+          <span class="last-sync-label" id="last-sync-label" style="display:none;"></span>
+          <button class="date-range-trigger sync-trigger" id="sync-data-trigger" onclick="openSyncModal()" style="display:none;" aria-label="Cập nhật dữ liệu">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Cập nhật dữ liệu</span>
+          </button>
           <button class="date-range-trigger" id="filter-dropdown-trigger" onclick="toggleFilterDropdown(event)" aria-label="Date Range Filter">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -633,140 +555,34 @@
           </div>
         </div>
 
-        <!-- STOCK VIEW -->
-        <div id="view-stock" class="view-panel" style="display: none; width: 100%; flex-direction: column; gap: 24px;">
-          
-          <!-- Card 1: Backtest Configuration (Top parameter card) -->
-          <div class="config-bar-container">
-            <div class="config-item balance-item">
-              <label>Initial Balance</label>
-              <div class="currency-input-wrapper">
-                <select id="bt-currency" onchange="onStockCurrencyChange()">
-                  <option value="VND">VND (đ)</option>
-                  <option value="USD">USD ($)</option>
-                </select>
-                <input type="number" id="bt-initial-balance" value="100000000" step="10000000">
-              </div>
+        <!-- CO PHIEU: Tin hieu / Danh muc (tinh bang code D:/quant-trading, xem stocks_api.py) -->
+        <div id="view-stock" class="view-panel" style="display: none; width: 100%; flex-direction: column; gap: 20px;">
+          <div class="chart-panel stk-toolbar">
+            <div class="segmented-control stk-service-switch" id="stk-service-switch">
+              <button class="segment-btn active" data-service="D" onclick="selectStockService('D')">Khung ngày · EMA20/WMA50</button>
+              <button class="segment-btn" data-service="W" onclick="selectStockService('W')">Khung tuần · EMA9/WMA45</button>
             </div>
-            <div class="config-item commission-item">
-              <label>Commission (%)</label>
-              <input type="number" id="bt-commission" value="0.1" step="0.05" class="config-control">
-            </div>
-            <div class="config-item timeframe-item">
-              <label>Timeframe</label>
-              <select id="bt-timeframe" class="config-control">
-                <option value="D">Daily (D)</option>
-                <option value="W">Weekly (W)</option>
-              </select>
-            </div>
-            <div class="config-item date-item">
-              <label>From Date</label>
-              <input type="date" id="bt-start-date" value="2024-01-01" class="config-control">
-            </div>
-            <div class="config-item date-item">
-              <label>To Date</label>
-              <input type="date" id="bt-end-date" value="2026-06-09" class="config-control">
-            </div>
-            <div class="config-button-wrapper">
-              <button class="btn btn-primary btn-run-simulation" onclick="runStockBacktest()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            <div class="stk-toolbar-right">
+              <span class="stk-data-info" id="stk-data-info"></span>
+              <button class="btn btn-secondary stk-update-btn" id="stk-update-btn" onclick="startStockPriceUpdate()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <polyline points="1 20 1 14 7 14"></polyline>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                 </svg>
-                Run Simulation
+                <span>Cập nhật giá</span>
               </button>
             </div>
           </div>
-
-          <!-- Card 2: Price Action & Signals Chart -->
-          <div class="chart-panel">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="display:inline-block; width:4px; height:18px; background:var(--accent-orange); border-radius:2px;"></span>
-                <h2 id="stock-chart-title" class="panel-title" style="margin: 0; border: none; font-size: 1.15rem; font-weight: 700;">Price Action & Signals</h2>
-              </div>
-              
-              <div style="display: flex; align-items: center; gap: 12px;">
-                <!-- Reset Zoom Button -->
-                <button id="btn-reset-zoom" onclick="resetStockChartZoom()" class="btn btn-secondary reset-zoom-btn" style="display: none;">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M15 3h6v6"></path>
-                    <path d="M9 21H3v-6"></path>
-                    <path d="M21 3l-7 7"></path>
-                    <path d="M3 21l7-7"></path>
-                  </svg>
-                  Reset Zoom
-                </button>
-
-                <!-- Premium Segmented Control (iOS style) -->
-                <div class="segmented-control">
-                  <button class="segment-btn active" id="btn-chart-mode-line" onclick="setStockChartMode('line')">Line Chart</button>
-                  <button class="segment-btn" id="btn-chart-mode-candle" onclick="setStockChartMode('candle')">Candlesticks</button>
-                </div>
-              </div>
-            </div>
-            
-            <div class="chart-container" style="min-height: 440px; position: relative;">
-              <canvas id="stockBacktestChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Card 3: Performance Statistics & Trade Log -->
-          <div class="dashboard-row" style="margin-top: 0px;">
-            <!-- Left: Performance Statistics -->
-            <div class="metrics-column" style="flex: 1;">
-              <div class="chart-panel" style="height: 100%; display: flex; flex-direction: column;">
-                <h2 class="panel-title" style="margin-bottom: 16px;">Performance Statistics</h2>
-                <div style="flex: 1; overflow-y: auto;">
-                  <table class="metrics-table" style="width: 100%;">
-                    <thead>
-                      <tr style="background: rgba(0,0,0,0.02); color: var(--text-secondary); border-bottom: 1px solid var(--border-glass);">
-                        <th style="padding: 10px 14px; text-align: left;">Metric</th>
-                        <th style="padding: 10px 14px; text-align: right;">Value</th>
-                      </tr>
-                    </thead>
-                    <tbody id="bt-metrics-table-body">
-                      <tr>
-                        <td colspan="2" style="text-align: center; color: var(--text-muted); padding: 80px 0;">No metrics available. Run backtest to load.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Trade Log Table -->
-            <div class="metrics-column" style="flex: 1.3;">
-              <div class="chart-panel" style="height: 100%;">
-                <h2 class="panel-title" style="margin-bottom: 16px;">Backtest Trade Log</h2>
-                <div style="overflow-y: auto; max-height: 330px; border-radius: var(--border-radius-md); border: 1px solid var(--border-glass);">
-                  <table class="metrics-table" style="width: 100%;">
-                    <thead>
-                      <tr style="background: rgba(0,0,0,0.02); color: var(--text-secondary); border-bottom: 1px solid var(--border-glass);">
-                        <th style="padding: 10px 10px; text-align: left;">Buy Date</th>
-                        <th style="padding: 10px 10px; text-align: left;">Sell Date</th>
-                        <th style="padding: 10px 10px; text-align: right;">Buy Price</th>
-                        <th style="padding: 10px 10px; text-align: right;">Sell Price</th>
-                        <th style="padding: 10px 10px; text-align: right;">PnL</th>
-                        <th style="padding: 10px 10px; text-align: right;">Return</th>
-                      </tr>
-                    </thead>
-                    <tbody id="bt-trade-log-body">
-                      <tr>
-                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 80px 0;">No completed trades yet. Run backtest.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div class="stk-alert" id="stk-alert" style="display: none;"></div>
+          <div id="stk-content" class="stk-content"></div>
         </div>
-        
+
         <!-- GENERAL OVERVIEW SUMMARY VIEW -->
         <div id="view-summary" class="view-panel" style="display: none; width: 100%;">
           <div class="chart-panel" style="margin-bottom: 24px;">
-            <h2 class="panel-title" style="margin-bottom: 12px;">Forex Funded Accounts Overview</h2>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Consolidated report of balances and performance across all FTMO and The5ers accounts of Lambda Capital.</p>
+            <h2 class="panel-title" style="margin-bottom: 12px;">Tổng hợp tài khoản LIVE</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Số dư và hiệu suất cộng gộp của các tài khoản FTMO và The5ers đang chạy tiền thật (LIVE).</p>
             
             <!-- Summary KPI Grid -->
             <div class="kpi-grid" style="margin-bottom: 24px;">
@@ -818,38 +634,35 @@
     </main>
   </div>
 
-  <!-- The5ers Token Update Modal -->
+  <!-- Token Modal (FTMO / The5ers) -->
   <div class="modal-overlay" id="token-modal" style="display: none;">
     <div class="token-modal-card" style="gap: 16px; padding: 24px;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 12px;">
-        <h3 style="font-size: 1.15rem;">Update API Token</h3>
+        <h3 style="font-size: 1.15rem;" id="token-modal-title">Cập nhật dữ liệu</h3>
         <button class="token-modal-close-btn" onclick="closeTokenModal()">&times;</button>
       </div>
-      
-      <div id="modal-initial-options" style="display: flex; flex-direction: column; gap: 16px;">
-        <p style="color: #475569; font-size: 0.9rem; line-height: 1.4; margin: 0; text-align: left;">Would you like to update your API token to fetch the latest trades from The5ers?</p>
-        
-        <div style="display: flex; gap: 14px; justify-content: flex-end; margin-top: 6px;">
-          <button class="btn-premium-no" onclick="handleTokenModalNo()">Use Cached</button>
-          <button class="btn-premium-yes" onclick="showTokenInputForm()">Update Token</button>
+
+      <form id="token-input-form" style="display: flex; flex-direction: column; gap: 14px; margin: 0;" onsubmit="handleTokenSubmit(event)">
+        <div class="token-broker-tabs" id="token-broker-tabs">
+          <button type="button" data-broker="FTMO" onclick="selectSyncBroker('FTMO')">FTMO</button>
+          <button type="button" data-broker="The5ers" onclick="selectSyncBroker('The5ers')">The5ers</button>
         </div>
-      </div>
-      
-      <form id="token-input-form" style="display: none; flex-direction: column; gap: 14px; margin: 0;" onsubmit="handleTokenSubmit(event)">
+        <ol class="token-steps" id="token-steps"></ol>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <label for="the5ers-token-field" style="font-size: 0.8rem; color: #475569; font-weight: 600; text-align: left;">Bearer Token (JWT):</label>
-          <textarea id="the5ers-token-field" class="token-textarea" rows="3" placeholder="Paste your token here (starts with eyJ...)"></textarea>
+          <label for="the5ers-token-field" style="font-size: 0.8rem; color: #475569; font-weight: 600; text-align: left;" id="token-field-label">Token:</label>
+          <textarea id="the5ers-token-field" class="token-textarea" rows="4" placeholder="Dán token vào đây (Bearer eyJ... hoặc cả đoạn cURL)"></textarea>
+          <span class="token-note" id="token-note"></span>
         </div>
         <div style="display: flex; gap: 14px; justify-content: flex-end; margin-top: 6px;">
-          <button type="button" class="btn-premium-no" onclick="hideTokenInputForm()">Back</button>
-          <button type="submit" class="btn-premium-yes" id="btn-token-submit">Confirm</button>
+          <button type="button" class="btn-premium-no" onclick="closeTokenModal()">Đóng</button>
+          <button type="submit" class="btn-premium-yes" id="btn-token-submit">Cập nhật</button>
         </div>
       </form>
-      
+
       <!-- Loading Indicator -->
       <div id="token-loading" style="display: none; text-align: center; padding: 15px 0;">
         <div class="spinner" style="margin: 0 auto 12px auto; width: 28px; height: 28px; border: 3.5px solid rgba(0,0,0,0.05); border-top-color: #ff7a00; border-radius: 50%; animation: spin 1s linear infinite;"></div>
-        <span style="font-size: 0.85rem; font-weight: 600; color: #475569; display: block;">Fetching trades...</span>
+        <span style="font-size: 0.85rem; font-weight: 600; color: #475569; display: block;" id="token-loading-text">Đang tải lệnh...</span>
       </div>
     </div>
   </div>
@@ -861,6 +674,7 @@
   </div>
 
   <!-- Main JavaScript App Logic -->
-  <script src="app.js?v=20260806_v1"></script>
+  <script src="app.js?v=20261209"></script>
+  <script src="stocks.js?v=20261209"></script>
 </body>
 </html>

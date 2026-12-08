@@ -21,3 +21,8 @@ data/*.csv
 # --- Thu muc tam / sao luu ---
 _backup_*/
 _legacy/
+
+# --- File HAR xuat tu DevTools (co the chua token / du lieu ca nhan) ---
+*.har
+stocks_cache.json
+stocks_cache.tmp
