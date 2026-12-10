@@ -13,6 +13,7 @@ import ftmo_api
 import the5ers_api
 import stocks_api
 import forex_analysis
+import calendar_api
 
 # Reconfigure stdout/stderr to support Vietnamese characters on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
@@ -227,6 +228,10 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             return
         elif parsed_url.path == '/api/stocks/update':
             self.send_json({'update': stocks_api.update_status()})
+            return
+        elif parsed_url.path == '/api/calendar':
+            refresh = urllib.parse.parse_qs(parsed_url.query).get('refresh') == ['1']
+            self.send_json(calendar_api.get(refresh=refresh))
             return
             
         super().do_GET()

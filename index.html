@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261246">
+  <link rel="stylesheet" href="style.css?v=20261248">
   <!-- Chart.js for high-fidelity data visualization -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
@@ -99,6 +99,19 @@
           </div>
         </div>
         
+        <!-- Lich kinh te (calendar.js) -->
+        <div class="nav-item" id="nav-calendar" onclick="switchCalendar()">
+          <div class="nav-item-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Lịch kinh tế</span>
+          </div>
+        </div>
+
         <!-- Overview Menu Item -->
         <div class="nav-item" id="nav-summary" onclick="switchMainView('summary', 'Tổng quan')">
           <div class="nav-item-icon">
@@ -190,6 +203,11 @@
         <!-- NGOAI HOI / PHAN TICH TONG HOP (forex_analysis.js) -->
         <div id="view-forex-analysis" class="view-panel" style="display: none; width: 100%; flex-direction: column; gap: 20px;">
           <div id="fa-content" class="fa-content"></div>
+        </div>
+
+        <!-- LICH KINH TE: tin USD / JPY tu Forex Factory (calendar.js, calendar_api.py) -->
+        <div id="view-calendar" class="view-panel" style="display: none; width: 100%; flex-direction: column;">
+          <div id="cal-content" class="cal-content"></div>
         </div>
 
         <!-- LUXURY COMING SOON VIEW -->
@@ -322,9 +340,10 @@
   </div>
 
   <!-- Main JavaScript App Logic -->
-  <script src="app.js?v=20261246"></script>
-  <script src="stocks.js?v=20261246"></script>
-  <script src="forex_account.js?v=20261246"></script>
-  <script src="forex_analysis.js?v=20261246"></script>
+  <script src="app.js?v=20261248"></script>
+  <script src="stocks.js?v=20261248"></script>
+  <script src="forex_account.js?v=20261248"></script>
+  <script src="forex_analysis.js?v=20261248"></script>
+  <script src="calendar.js?v=20261248"></script>
 </body>
 </html>

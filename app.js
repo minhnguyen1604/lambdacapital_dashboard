@@ -63,6 +63,7 @@ async function initForexAccounts() {
   const saved = localStorage.getItem('lc-last-account');
   const fallback = (FOREX_ACCOUNTS.find(a => a.group === 'live') || FOREX_ACCOUNTS[0] || {}).id;
   if (saved === 'forex-analysis') { switchForexAnalysis(); return; }
+  if (saved === 'calendar') { switchCalendar(); return; }
   const startId = isForexAccount(saved) ? saved : fallback;
   if (startId) {
     switchAccount(startId, null, { silent: true });
@@ -164,7 +165,7 @@ function updateAccountHeader(accountId) {
   // Chua co tai khoan nao (lan dau): van hien nut de dan token
   // Nut "Cap nhat du lieu" (dan token FTMO / The5ers) luon o goc tren ben phai, tru tab Co phieu
   // (tab do co nut "Cap nhat gia" rieng)
-  if (syncBtn) syncBtn.style.display = activeView === 'stock' ? 'none' : '';
+  if (syncBtn) syncBtn.style.display = activeView === 'stock' || activeView === 'calendar' ? 'none' : '';
   // Nut chon che do + so lenh cua tab Phan tich tong hop (forex_analysis.js) nam tren thanh tieu de
   const extra = document.getElementById('header-extra');
   if (extra && activeView !== 'forex-analysis') extra.innerHTML = '';
@@ -229,6 +230,7 @@ function switchAccount(accountId, breadcrumbText, options = {}) {
     document.getElementById('view-forex-account').style.display = 'flex';
     document.getElementById('view-stock').style.display = 'none';
     document.getElementById('view-summary').style.display = 'none';
+    document.getElementById('view-calendar').style.display = 'none';
     document.getElementById('view-forex-analysis').style.display = 'none';
     document.getElementById('view-coming-soon').style.display = 'none';
     
@@ -249,6 +251,7 @@ function switchAccount(accountId, breadcrumbText, options = {}) {
     document.getElementById('view-forex-account').style.display = 'none';
     document.getElementById('view-stock').style.display = 'none';
     document.getElementById('view-summary').style.display = 'none';
+    document.getElementById('view-calendar').style.display = 'none';
     document.getElementById('view-forex-analysis').style.display = 'none';
     document.getElementById('view-coming-soon').style.display = 'flex';
     
@@ -292,6 +295,7 @@ function switchMainView(viewType, viewName) {
   document.getElementById('view-forex-account').style.display = 'none';
   document.getElementById('view-stock').style.display = 'none';
   document.getElementById('view-summary').style.display = 'none';
+  document.getElementById('view-calendar').style.display = 'none';
   document.getElementById('view-forex-analysis').style.display = 'none';
   document.getElementById('view-coming-soon').style.display = 'none';
   

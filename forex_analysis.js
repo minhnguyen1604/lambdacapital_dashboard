@@ -78,7 +78,7 @@ function switchForexAnalysis() {
   const forexSub = document.getElementById('forex-sub');
   if (forexSub && forexSub.style.maxHeight === '0px') forexSub.style.maxHeight = '';
 
-  ['view-forex-account', 'view-stock', 'view-summary', 'view-coming-soon'].forEach(id => {
+  ['view-forex-account', 'view-stock', 'view-summary', 'view-calendar', 'view-coming-soon'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });

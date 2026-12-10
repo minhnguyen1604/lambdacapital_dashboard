@@ -2836,3 +2836,28 @@ select.config-control {
 .fa-c-x { width: 22.33%; }
 .fa-few-cell { opacity: 0.5; }
 .fa-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); }
+
+/* =====================================================================
+   Lịch kinh tế
+   ===================================================================== */
+.cal-content { display: flex; flex-direction: column; gap: var(--space-4); }
+.cal-muted { color: var(--text-muted); font-size: var(--fs-sm); }
+.cal-next { display: flex; align-items: center; gap: var(--space-3); background: var(--negative-tint); border-color: transparent; }
+.cal-dot { display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-full); flex: none; }
+.cal-dot.high { background: var(--negative); }
+.cal-dot.medium { background: var(--warning); }
+.cal-dot.holiday { background: var(--chart-3); }
+.cal-impact { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.cal-table { table-layout: fixed; }
+.cal-c-time { width: 96px; } .cal-c-cur { width: 88px; } .cal-c-imp { width: 120px; } .cal-c-num { width: 110px; }
+.cal-table .cal-day td { background: var(--bg-subtle); font-weight: var(--fw-semibold); color: var(--text-primary); }
+.cal-table .cal-day.today td { background: var(--accent-tint); }
+.cal-today { margin-left: var(--space-2); font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--accent-text); }
+.cal-time { font-variant-numeric: tabular-nums; }
+.cal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-row.high .cal-title { font-weight: var(--fw-semibold); }
+.cal-row.past td { color: var(--text-muted); }
+.cal-row.past .cal-dot { opacity: 0.5; }
+@media (max-width: 1180px) {
+  .cal-c-time { width: 76px; } .cal-c-cur { width: 64px; } .cal-c-imp { width: 100px; } .cal-c-num { width: 84px; }
+}

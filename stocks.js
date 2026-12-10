@@ -49,6 +49,7 @@ function switchStockSidebarTab(tab) {
 
   document.getElementById('view-forex-account').style.display = 'none';
   document.getElementById('view-summary').style.display = 'none';
+  document.getElementById('view-calendar').style.display = 'none';
   document.getElementById('view-forex-analysis').style.display = 'none';
   document.getElementById('view-coming-soon').style.display = 'none';
   document.getElementById('view-stock').style.display = 'flex';
