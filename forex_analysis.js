@@ -1,4 +1,4 @@
-// === Ngoại hối / Phân tích tổng hợp: phân tích lệnh theo R ===
+// === Ngoại hối / Hiệu quả phương pháp: phân tích lệnh theo R ===
 // Số liệu: GET /api/forex/analysis (forex_analysis.py -> code của pa-trading-optimization).
 // Lệnh FTMO đã gộp trùng giữa các tài khoản, R tính theo SL ban đầu. Cả 2 chế độ xét cùng một tập lệnh
 // (lệnh có kết quả v1: cặp của v1, có SL ban đầu, có nến M1):
@@ -11,7 +11,6 @@ const FA_MODES = [
   { key: 'v1', label: 'Theo V1', short: 'V1', field: 'v1_R' }
 ];
 const FA_BE = 0.05;                     // |R| <= 0.05 tính là hòa
-const FA_FEW = 5;                       // nhóm dưới 5 lệnh: làm mờ, chưa đủ để kết luận
 const FA_EXITS = {
   real: { tp: 'Chạm TP', sl: 'Chạm SL', sl_be: 'SL ở hòa vốn', sl_profit: 'SL dời lên lãi',
           manual_win: 'Chốt lời tay', manual_be: 'Đóng tay hòa', manual_loss: 'Cắt lỗ tay' },
@@ -88,7 +87,7 @@ function switchForexAnalysis() {
   if (breadcrumbContainer) breadcrumbContainer.style.display = 'flex';
   const filterTrigger = document.getElementById('filter-dropdown-trigger');
   if (filterTrigger) filterTrigger.style.display = '';
-  setBreadcrumb('Ngoại hối / Phân tích tổng hợp');
+  setBreadcrumb('Ngoại hối / Hiệu quả phương pháp');
   localStorage.setItem('lc-last-account', 'forex-analysis');
 
   loadForexAnalysis(true);
@@ -128,7 +127,7 @@ async function faWatchUpdate() {
     faPollTimer = setTimeout(faWatchUpdate, 2000);
     return;
   }
-  if (faUpdate.error) showToast(`Phân tích tổng hợp: ${faUpdate.error}`, 'error');
+  if (faUpdate.error) showToast(`Hiệu quả phương pháp: ${faUpdate.error}`, 'error');
   if (activeView === 'forex-analysis') loadForexAnalysis(true);
   else faData = null;
 }
@@ -339,7 +338,7 @@ function faTable(title, groups, opts = {}) {
     <table class="stk-table fa-gtable">
     <colgroup><col class="fa-c-label"><col class="fa-c-n"><col class="fa-c-pct"><col class="fa-c-r"><col class="fa-c-r"></colgroup>
     <thead><tr><th></th><th class="num">Lệnh</th><th class="num">${opts.share ? 'Tỷ trọng' : 'Thắng'}</th><th class="num" title="R trung bình mỗi lệnh">TB</th><th class="num">Tổng</th></tr></thead>
-    <tbody>${rows.map(g => `<tr class="${g.s.n && g.s.n < FA_FEW ? 'fa-few' : ''} ${g.sep ? 'fa-sep' : ''}"${g.s.n && g.s.n < FA_FEW ? ` title="Dưới ${FA_FEW} lệnh, chưa đủ để kết luận"` : ''}>
+    <tbody>${rows.map(g => `<tr class="${g.sep ? 'fa-sep' : ''}">
       <td><b>${escapeHtml(g.label)}</b>${g.sub ? ` <span class="fa-muted">${g.sub}</span>` : ''}</td>
       <td class="num">${g.s.n || '—'}</td>
       <td class="num">${opts.share ? faPct(g.s.n, all) : faPct(g.s.win, g.s.n)}</td>
@@ -368,7 +367,7 @@ function faExcursionHtml(trades) {
     <thead><tr><th></th>${groups.map(g => `<th class="num">${g.label}</th>`).join('')}</tr></thead>
     <tbody><tr><td><b>Lệnh</b></td>${groups.map(g => `<td class="num">${g.list.length || '—'}</td>`).join('')}</tr>
     ${rows.map(([label, fn, tip]) => `<tr${tip ? ` title="${tip}"` : ''}><td><b>${label}</b></td>${groups.map(g =>
-      `<td class="num ${g.list.length < FA_FEW ? 'fa-few-cell' : ''}">${med(g, fn)}</td>`).join('')}</tr>`).join('')}
+      `<td class="num">${med(g, fn)}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>`;
 }
 

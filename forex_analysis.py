@@ -1,4 +1,4 @@
-"""Ngoại hối / Phân tích tổng hợp: phân tích lệnh theo R (thực tế và theo bộ quy tắc v1).
+"""Ngoại hối / Hiệu quả phương pháp: phân tích lệnh theo R (thực tế và theo bộ quy tắc v1).
 
 Số liệu lấy từ dự án pa-trading-optimization (biến môi trường PA_TRADING_DIR, mặc định
 D:\\pa-trading-optimization), giống tab Cổ phiếu lấy từ quant-trading:
