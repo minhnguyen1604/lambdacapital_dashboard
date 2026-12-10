@@ -83,8 +83,10 @@ def service(key, name, pair, tf, kw, U):
             ema_vs_wma_pct=num(gap * 100, 2), bars=int(r.bars), action=action,
         ))
 
-    vu_, vs_ = tf.vstate(9, 45, weekly=(tf.freq == 'D'))
+    # Giống hệt mô phỏng (run(leader='weekly')): trạng thái VNINDEX tuần đã đóng nến, áp từ tuần sau
+    vu_, vs_ = tf.vstate(9, 45, weekly=True)
     market_ok = bool(vu_[i] == 0 or (not np.isnan(vs_[i]) and vs_[i] <= kw['window']))
+    market_up = bool(vu_[i] == 1)
     held = set(O.t)
     sells = sorted(t for t in held if DN[i, tf.TK.index(t)])
     liq_min = 0.2 if tf.freq == 'D' else 1.0
@@ -155,7 +157,7 @@ def service(key, name, pair, tf, kw, U):
         signals=dict(market_ok=market_ok, free_slots=int(free), sells=sells,
                      near=[p['ticker'] for p in positions if p['action'] == 'near'],
                      buys=buys, candidates=candidates),
-        market_ok=market_ok, ideas=ideas, quotes=quotes, stats=stats,
+        market_ok=market_ok, market_up=market_up, ideas=ideas, quotes=quotes, stats=stats,
         recent_closed=recent,
         equity_curve=[[day(d), num(v)] for d, v in Ew.items()],
     )

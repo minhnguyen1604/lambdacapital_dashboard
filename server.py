@@ -422,7 +422,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
                 base.update({k: sv.get(k) for k in ('equity_ty', 'stock_ty', 'cash_ty', 'ytd_pct', 'from_peak_pct', 'peak_ty',
                                                      'positions', 'totals', 'recent_closed', 'equity_curve', 'stats')})
             else:                  # Tín hiệu / Danh mục thật: trạng thái từng mã + gợi ý mua
-                base.update({k: sv.get(k) for k in ('market_ok', 'ideas', 'quotes')})
+                base.update({k: sv.get(k) for k in ('market_ok', 'market_up', 'ideas', 'quotes')})
             services.append(base)
         if part == 'sim':
             meta['vnindex'] = state.get('vnindex')

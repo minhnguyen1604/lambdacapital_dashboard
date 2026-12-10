@@ -344,7 +344,7 @@ function renderSignalsHtml(data, svc) {
       <div class="kpi-card">
         <span class="kpi-title">Thị trường · VNINDEX tuần</span>
         <span class="kpi-value ${svc.market_ok ? 'positive' : 'negative'}">${svc.market_ok ? 'Được mua' : 'Chưa được mua'}</span>
-        <span class="stk-sub">${fmtNum(m.close, 2)} · EMA9 ${m.up ? '>' : '<'} WMA45</span>
+        <span class="stk-sub" title="Quy tắc dùng tuần đã đóng nến gần nhất, giống mô phỏng">${fmtNum(m.close, 2)} · tuần trước EMA9 ${(svc.market_up ?? m.up) ? '>' : '<'} WMA45</span>
       </div>
       ${capitalCardHtml(bk, svc, `mỗi mã ~${fmtMoney(bk.total !== null ? bk.total / svc.max_positions : null)}`)}
       <div class="kpi-card">
