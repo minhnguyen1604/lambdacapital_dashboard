@@ -15,7 +15,7 @@ const FA_EXITS = {
   real: { tp: 'Chạm TP', sl: 'Chạm SL', sl_be: 'SL ở hòa vốn', sl_profit: 'SL dời lên lãi',
           manual_win: 'Chốt lời tay', manual_be: 'Đóng tay hòa', manual_loss: 'Cắt lỗ tay' },
   v1: {
-    tp: 'TP 2,5R', sl: 'SL gốc', sl_be: 'SL ở hòa vốn', friday: 'Đóng tối T6', back_to_entry: 'Quay về entry',
+    tp: 'TP 2,5R', sl: 'SL gốc', sl_be: 'SL ở hòa vốn', sl_lock: 'SL dời lên +0,9R', friday: 'Đóng tối T6', back_to_entry: 'Quay về entry',
     struct_break: 'Gãy cấu trúc', false_break: 'Phá vỡ giả', open_end: 'Hết nến'
   }
 };
