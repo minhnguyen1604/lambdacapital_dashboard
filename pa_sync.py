@@ -1,4 +1,4 @@
-"""Tải lệnh FTMO mới về pa-trading-optimization bằng token dashboard vừa nhận, để tab Phân tích tổng hợp
+"""Tải lệnh FTMO mới về pa-trading-optimization bằng token dashboard vừa nhận, để tab Hiệu quả phương pháp
 tự cập nhật. Chỉ ĐỌC tài khoản FTMO: dùng lại đúng code ftmo.py (chỉ GET, POST duy nhất là bộ lọc
 trading-journal).
 

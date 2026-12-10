@@ -34,7 +34,7 @@ lambdacapital/
 ├── design/        # Quy chuẩn giao diện: ds.css (màu, chữ, khoảng cách, thành phần) + trang mẫu /design/
 ├── app.js         # Menu, chuyển tab, nạp lệnh, lọc thời gian, tính chỉ số, Tổng quan, dán token
 ├── forex_account.js  # Ngoại hối / từng tài khoản: thẻ luật quỹ, đường vốn, chỉ số, lịch, lịch sử lệnh
-├── forex_analysis.js # Ngoại hối / Phân tích tổng hợp (theo R: Thực tế / V1)
+├── forex_analysis.js # Ngoại hối / Hiệu quả phương pháp (theo R: Thực tế / V1)
 ├── forex_analysis.py # Chạy forex_r_engine.py, lưu kết quả vào forex_r_cache.json
 ├── forex_r_engine.py # Tính R thực tế + V1 bằng code của pa-trading-optimization
 ├── pa_sync.py        # Tải lệnh + nến FTMO mới về pa-trading khi dán token
@@ -97,9 +97,9 @@ Hướng dẫn copy token hiện ngay trong hộp thoại.
 
 Trang **Overview** chỉ cộng gộp các tài khoản LIVE.
 
-## Ngoại hối: Phân tích tổng hợp
+## Ngoại hối: Hiệu quả phương pháp
 
-Mục **Phân tích tổng hợp** (đầu nhóm Ngoại hối) phân tích chất lượng lệnh **theo R**, không dùng tiền.
+Mục **Hiệu quả phương pháp** (đầu nhóm Ngoại hối) phân tích chất lượng lệnh **theo R**, không dùng tiền.
 Số liệu lấy từ dự án `pa-trading-optimization` (đặt đường dẫn bằng biến môi trường `PA_TRADING_DIR`,
 mặc định `D:\pa-trading-optimization`): lệnh FTMO đã gộp trùng giữa các tài khoản, R tính theo SL ban đầu.
 

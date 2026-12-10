@@ -2179,7 +2179,7 @@ select.config-control {
 .date-range-panel { min-width: 420px; }
 .date-preset-btn { white-space: nowrap; padding: 7px 8px; }
 
-/* ===================== Ngoại hối / Phân tích tổng hợp (forex_analysis.js) ===================== */
+/* ===================== Ngoại hối / Hiệu quả phương pháp (forex_analysis.js) ===================== */
 .fa-unit { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); color: var(--text-muted); }
 .fa-content { display: flex; flex-direction: column; gap: 20px; }
 .fa-muted { color: var(--text-muted); font-weight: 400; font-size: var(--fs-sm); }
@@ -2204,7 +2204,6 @@ select.config-control {
 .fa-gtable { font-size: var(--fs-sm); }
 .fa-c-label { width: 33%; } .fa-c-n { width: 11%; } .fa-c-pct { width: 16%; } .fa-c-r { width: 20%; }
 .fa-gtable th:first-child, .fa-gtable td:first-child { padding-left: 4px; }
-.fa-few td { opacity: 0.45; }
 .fa-sep td { border-top: 2px solid var(--border-glass-active); }
 .fa-busy { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-orange-text); font-weight: 600; margin-right: 6px; }
 .fa-busy .stk-spinner { width: 14px; height: 14px; border-width: 2px; margin: 0; }
@@ -2295,7 +2294,7 @@ select.config-control {
 .acc-empty-item span { font-size: var(--fs-xs); color: var(--text-muted); }
 .acc-empty-item b { font-size: var(--fs-lg); }
 
-/* Thanh tiêu đề: nút chọn chế độ của tab Phân tích tổng hợp */
+/* Thanh tiêu đề: nút chọn chế độ của tab Hiệu quả phương pháp */
 .header-extra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
 .header-extra:empty { display: none; }
 .header-extra .fa-unit { margin-left: 0; }
@@ -2681,7 +2680,7 @@ select.config-control {
 }
 
 /* =====================================================================
-   Tab Phân tích tổng hợp
+   Tab Hiệu quả phương pháp
    ===================================================================== */
 .fa-content, .fa-chart-row, .fa-grid { gap: var(--space-4); }
 .fa-unit { gap: var(--space-2); font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -2707,7 +2706,6 @@ select.config-control {
 .fa-gtable th { background: transparent; }
 .fa-gtable tbody tr:hover { background: var(--bg-subtle); }
 .fa-sep td { border-top: 2px solid var(--border); }
-.fa-few td { opacity: 0.5; }
 .fa-muted { font-size: inherit; font-weight: var(--fw-regular); color: var(--text-muted); }
 .fa-strong { font-weight: var(--fw-semibold); }
 
@@ -2831,10 +2829,9 @@ select.config-control {
   .sum-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Phân tích tổng hợp: tiêu đề nhóm, bảng trung vị, biểu đồ kỳ vọng gần nhất */
+/* Hiệu quả phương pháp: tiêu đề nhóm, bảng trung vị, biểu đồ kỳ vọng gần nhất */
 .fa-section { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text-primary); margin: var(--space-2) 0 calc(-1 * var(--space-1)); }
 .fa-c-x { width: 22.33%; }
-.fa-few-cell { opacity: 0.5; }
 .fa-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); }
 
 /* =====================================================================
