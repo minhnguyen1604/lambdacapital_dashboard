@@ -7,8 +7,8 @@
   <link rel="icon" type="image/png" href="lc_logo_transparent.png?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261209">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261244">
   <!-- Chart.js for high-fidelity data visualization -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
@@ -20,7 +20,7 @@
     <aside class="sidebar">
       <!-- Elegant sidebar collapse tab -->
       <button class="sidebar-edge-tab" id="sidebar-toggle" onclick="toggleSidebar()" aria-label="Thu gọn / mở rộng thanh bên">
-        <svg class="sidebar-edge-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="sidebar-edge-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
       </button>
@@ -36,8 +36,6 @@
       </div>
       
       <nav class="nav-menu">
-        <div class="nav-section-title">Điều hướng</div>
-        
         <!-- Forex Menu Item -->
         <div>
           <div class="nav-item" id="nav-forex" onclick="toggleNavGroup('forex-sub')">
@@ -61,16 +59,14 @@
           
           <div class="nav-sub-list" id="forex-sub">
             <!-- Tai khoan Forex: dung tu /api/accounts trong app.js (LIVE / DANG THI / DA KET THUC) -->
-            <div id="forex-account-groups"></div>
-
-            <!-- Tai khoan ca nhan -->
-            <div class="nav-sub-item" id="acc-personal-1" onclick="switchAccount('personal-1', 'Ngoại hối / Tài khoản cá nhân')">
-              <span>Tài khoản cá nhân</span>
+            <!-- Phan tich tong hop moi tai khoan (forex_analysis.js) -->
+            <div class="nav-sub-item" id="nav-forex-analysis" onclick="switchForexAnalysis()">
+              <span>Phân tích tổng hợp</span>
             </div>
-
+            <div id="forex-account-groups"></div>
           </div>
         </div>
-        
+
         <!-- Stocks Menu Item -->
         <div>
           <div class="nav-item" id="nav-stock" onclick="toggleNavGroup('stock-sub')">
@@ -96,6 +92,9 @@
             </div>
             <div class="nav-sub-item" id="nav-stock-portfolio" onclick="switchStockSidebarTab('portfolio')">
               <span>Danh mục</span>
+            </div>
+            <div class="nav-sub-item" id="nav-stock-sim" onclick="switchStockSidebarTab('sim')">
+              <span>Mô phỏng</span>
             </div>
           </div>
         </div>
@@ -125,7 +124,7 @@
             <div class="breadcrumbs breadcrumb-container">
               <span class="breadcrumb-active" id="current-breadcrumb-path">Ngoại hối</span>
             </div>
-            <span class="account-stage-badge" id="header-stage-badge" style="display:none;"></span>
+            <div id="header-extra" class="header-extra"></div>
           </div>
         </div>
         <!-- Date Range Filter -->
@@ -139,24 +138,24 @@
             </svg>
             <span>Cập nhật dữ liệu</span>
           </button>
-          <button class="date-range-trigger" id="filter-dropdown-trigger" onclick="toggleFilterDropdown(event)" aria-label="Date Range Filter">
+          <button class="date-range-trigger" id="filter-dropdown-trigger" onclick="toggleFilterDropdown(event)" aria-label="Lọc theo thời gian">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <span class="date-range-label" id="date-range-display">All Time</span>
+            <span class="date-range-label" id="date-range-display">Toàn thời gian</span>
             <svg class="date-range-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
           <!-- Premium date range floating panel -->
           <div id="filter-dropdown-menu" class="date-range-panel">
-            <div class="date-range-panel-header">Select Date Range</div>
+            <div class="date-range-panel-header">Chọn khoảng thời gian</div>
             <div class="date-range-inputs">
               <div class="date-input-group">
-                <label class="date-input-label">From</label>
+                <label class="date-input-label">Từ ngày</label>
                 <input type="date" id="date-range-start" class="date-input-field" onchange="onDateRangeChange()">
               </div>
               <div class="date-range-arrow">
@@ -166,16 +165,16 @@
                 </svg>
               </div>
               <div class="date-input-group">
-                <label class="date-input-label">To</label>
+                <label class="date-input-label">Đến ngày</label>
                 <input type="date" id="date-range-end" class="date-input-field" onchange="onDateRangeChange()">
               </div>
             </div>
             <div class="date-range-presets">
-              <button class="date-preset-btn active" id="preset-all" onclick="applyDatePreset('all', event)">All Time</button>
-              <button class="date-preset-btn" id="preset-1m" onclick="applyDatePreset('1m', event)">1M</button>
-              <button class="date-preset-btn" id="preset-3m" onclick="applyDatePreset('3m', event)">3M</button>
-              <button class="date-preset-btn" id="preset-6m" onclick="applyDatePreset('6m', event)">6M</button>
-              <button class="date-preset-btn" id="preset-ytd" onclick="applyDatePreset('ytd', event)">YTD</button>
+              <button class="date-preset-btn active" id="preset-all" onclick="applyDatePreset('all', event)">Toàn bộ</button>
+              <button class="date-preset-btn" id="preset-1m" onclick="applyDatePreset('1m', event)">1 tháng</button>
+              <button class="date-preset-btn" id="preset-3m" onclick="applyDatePreset('3m', event)">3 tháng</button>
+              <button class="date-preset-btn" id="preset-6m" onclick="applyDatePreset('6m', event)">6 tháng</button>
+              <button class="date-preset-btn" id="preset-ytd" onclick="applyDatePreset('ytd', event)">Từ đầu năm</button>
             </div>
           </div>
         </div>
@@ -185,355 +184,14 @@
       <div id="content-portal" style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
         
         <!-- FOREEX / ACCOUNTS VIEW (Default) -->
-        <div id="view-forex-account" class="view-panel" style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
-          
-          <!-- Dashboard Analytics Row -->
-          <div class="dashboard-row">
-            <!-- Left Column: Capital Chart & Trade Distribution -->
-            <!-- Left Column: Capital Chart & Risk KPIs -->
-            <div class="chart-column" style="display: flex; flex-direction: column; gap: 24px; flex: 1.6;">
-              <!-- 4 KPI Risk/Return Cards Row -->
-              <div class="kpi-risk-row" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; min-height: 120px; flex: none;">
-                <!-- KPI 1: Profit -->
-                <div class="kpi-card risk-card" style="padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
-                  <div class="kpi-title" style="font-size: 0.65rem; color: var(--text-muted);">Profit</div>
-                  <div style="display: flex; align-items: baseline; justify-content: space-between;">
-                    <span class="kpi-value" id="risk-monthly-profit" style="font-size: 1.25rem; font-weight: 800;">+$0.00</span>
-                    <span class="kpi-badge positive" id="risk-monthly-percent" style="font-size: 0.68rem; padding: 2px 6px; border-radius: 12px; font-weight: 700;">+0.0% MoM</span>
-                  </div>
-                  <div style="width: 100%;">
-                    <div style="height: 4px; width: 100%; background: rgba(0,0,0,0.05); border-radius: 2px; overflow: visible; margin-bottom: 4px; position: relative;">
-                      <!-- Faint 5% Target Line in the middle -->
-                      <div style="position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: rgba(15, 23, 42, 0.2); z-index: 2;" title="Target 5%"></div>
-                      <!-- Actual Profit Progress Bar Fill -->
-                      <div id="risk-monthly-bar" style="height: 100%; width: 0%; background: #059669; border-radius: 2px; transition: width 0.3s ease; position: absolute; left: 0; top: 0; z-index: 1;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--text-muted);">
-                      <span id="risk-monthly-range-label">All Time</span>
-                      <span>Target 5%</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- KPI 2: Max Daily Loss -->
-                <div class="kpi-card risk-card" style="padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
-                  <div class="kpi-title" style="font-size: 0.65rem; color: var(--text-muted);">Max Daily Loss</div>
-                  <div style="display: flex; align-items: baseline; justify-content: space-between;">
-                    <span class="kpi-value" id="risk-daily-loss" style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">$0.00</span>
-                    <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 600;" id="risk-daily-loss-pct">0.0%</span>
-                  </div>
-                  <div style="width: 100%;">
-                    <div style="height: 4px; width: 100%; background: rgba(0,0,0,0.05); border-radius: 2px; overflow: hidden; margin-bottom: 4px;">
-                      <div id="risk-daily-loss-bar" style="height: 100%; width: 0%; background: var(--danger); transition: width 0.3s ease;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--text-muted);">
-                      <span>Worst Day</span>
-                      <span>Max 3%</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- KPI 3: Max Loss vs Initial -->
-                <div class="kpi-card risk-card" style="padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
-                  <div class="kpi-title" style="font-size: 0.65rem; color: var(--text-muted);">Max Loss vs Initial</div>
-                  <div style="display: flex; align-items: baseline; justify-content: space-between;">
-                    <span class="kpi-value" id="risk-initial-drawdown" style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">$0.00</span>
-                    <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 600;" id="risk-initial-drawdown-pct">0.0%</span>
-                  </div>
-                  <div style="width: 100%;">
-                    <div style="height: 4px; width: 100%; background: rgba(0,0,0,0.05); border-radius: 2px; overflow: hidden; margin-bottom: 4px;">
-                      <div id="risk-initial-drawdown-bar" style="height: 100%; width: 0%; background: var(--danger); transition: width 0.3s ease;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--text-muted);">
-                      <span>Lowest Point</span>
-                      <span>Max 10%</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <!-- KPI 4: Max Drawdown (Peak) -->
-                <div class="kpi-card risk-card" style="padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;">
-                  <div class="kpi-title" style="font-size: 0.65rem; color: var(--text-muted);">MAX DD VS HIGHEST EQUITY</div>
-                  <div style="display: flex; align-items: baseline; justify-content: space-between;">
-                    <span class="kpi-value" id="risk-peak-drawdown" style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary);">$0.00</span>
-                    <span style="font-size: 0.68rem; color: var(--text-muted); font-weight: 600;" id="risk-peak-drawdown-pct">0.0%</span>
-                  </div>
-                  <div style="width: 100%;">
-                    <div style="height: 4px; width: 100%; background: rgba(0,0,0,0.05); border-radius: 2px; overflow: hidden; margin-bottom: 4px;">
-                      <div id="risk-peak-drawdown-bar" style="height: 100%; width: 0%; background: var(--danger); transition: width 0.3s ease;"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--text-muted);">
-                      <span>Peak to Trough</span>
-                      <span>Max 10%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        <!-- NGOAI HOI / TUNG TAI KHOAN (forex_account.js) -->
+        <div id="view-forex-account" class="view-panel acc-view" style="display: flex; flex-direction: column; gap: 20px; width: 100%;"></div>
 
-              <!-- Card 2: Equity Curve -->
-              <section class="chart-panel" style="flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 400px;">
-                <h2 class="panel-title">Equity Curve</h2>
-                <div class="chart-container" style="flex: 1; min-height: 0;">
-                  <canvas id="equityChart"></canvas>
-                </div>
-              </section>
-            </div>
-            
-            <!-- Right Column: KPI Metrics Table -->
-            <section class="chart-panel metrics-column">
-              <h2 class="panel-title">Performance Metrics</h2>
-              <div style="width: 100%; display: flex; flex-direction: column; justify-content: center; height: 100%;">
-                <table class="metrics-table">
-                  <thead>
-                    <tr>
-                      <th style="text-align: left;">Metric</th>
-                      <th style="text-align: right;">Value</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Initial Capital</td>
-                      <td id="kpi-initial-capital" style="text-align: right; font-weight: 700;">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Account Balance</td>
-                      <td id="kpi-balance" style="text-align: right; font-weight: 700;">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Net Profit</td>
-                      <td id="kpi-profit" style="text-align: right; font-weight: 700;">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Total Trades</td>
-                      <td id="kpi-total-trades" style="text-align: right; font-weight: 700;">0</td>
-                    </tr>
-                    <tr>
-                      <td>Win Trades</td>
-                      <td id="kpi-wins" style="text-align: right; font-weight: 700;" class="positive">0</td>
-                    </tr>
-                    <tr>
-                      <td>Loss Trades</td>
-                      <td id="kpi-losses" style="text-align: right; font-weight: 700;" class="negative">0</td>
-                    </tr>
-                    <tr>
-                      <td>Win Rate</td>
-                      <td id="kpi-winrate" style="text-align: right; font-weight: 700;">0%</td>
-                    </tr>
-                    <tr>
-                      <td>Avg. R:R</td>
-                      <td id="kpi-rr" style="text-align: right; font-weight: 700;">1:0.0</td>
-                    </tr>
-                    <tr>
-                      <td>Avg. Win</td>
-                      <td id="kpi-avg-win" style="text-align: right; font-weight: 700;" class="positive">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Avg. Loss</td>
-                      <td id="kpi-avg-loss" style="text-align: right; font-weight: 700;" class="negative">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Expectancy</td>
-                      <td id="kpi-expectancy" style="text-align: right; font-weight: 700;">$0.00</td>
-                    </tr>
-                    <tr>
-                      <td>Profit Factor</td>
-                      <td id="kpi-profit-factor" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Avg. Hold Time</td>
-                      <td id="kpi-avg-hold" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Max Drawdown Duration</td>
-                      <td id="kpi-max-dd-duration" style="text-align: right; font-weight: 700;">0 days</td>
-                    </tr>
-                    <tr>
-                      <td>Max Drawdown ($ / %)</td>
-                      <td id="kpi-max-dd-amount" style="text-align: right; font-weight: 700;">$0.00 (0.0%)</td>
-                    </tr>
-                    <tr>
-                      <td>Max Consecutive Wins</td>
-                      <td id="kpi-max-consec-wins" style="text-align: right; font-weight: 700;">0</td>
-                    </tr>
-                    <tr>
-                      <td>Max Consecutive Losses</td>
-                      <td id="kpi-max-consec-losses" style="text-align: right; font-weight: 700;">0</td>
-                    </tr>
-                    <tr>
-                      <td>Recovery Factor</td>
-                      <td id="kpi-recovery-factor" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Kelly Criterion</td>
-                      <td id="kpi-kelly" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Sharpe Ratio</td>
-                      <td id="kpi-sharpe" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>SQN (System Quality)</td>
-                      <td id="kpi-sqn" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Long / Short Win Rate</td>
-                      <td id="kpi-long-short-wr" style="text-align: right; font-weight: 700;">0% / 0%</td>
-                    </tr>
-                    <tr>
-                      <td>Win / Loss Hold Ratio</td>
-                      <td id="kpi-hold-ratio" style="text-align: right; font-weight: 700;">N/A</td>
-                    </tr>
-                    <tr>
-                      <td>Profit Concentration</td>
-                      <td id="kpi-concentration" style="text-align: right; font-weight: 700;">0.0%</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-          
-          <!-- Trading Calendar Section -->
-          <section class="calendar-panel">
-            <div class="calendar-header">
-              <h2 class="panel-title">Detailed Trading Calendar</h2>
-              <div class="calendar-nav">
-                <button class="calendar-nav-btn" onclick="adjustCalendarMonth(-1)">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="15 18 9 12 15 6"></polyline>
-                  </svg>
-                </button>
-                <select id="calendar-month-select" class="calendar-select" onchange="onCalendarSelectChange()">
-                  <option value="0">January</option>
-                  <option value="1">February</option>
-                  <option value="2">March</option>
-                  <option value="3">April</option>
-                  <option value="4">May</option>
-                  <option value="5">June</option>
-                  <option value="6">July</option>
-                  <option value="7">August</option>
-                  <option value="8">September</option>
-                  <option value="9">October</option>
-                  <option value="10">November</option>
-                  <option value="11">December</option>
-                </select>
-                <select id="calendar-year-select" class="calendar-select" onchange="onCalendarSelectChange()">
-                  <option value="2024">2024</option>
-                  <option value="2025">2025</option>
-                  <option value="2026">2026</option>
-                  <option value="2027">2027</option>
-                  <option value="2028">2028</option>
-                </select>
-                <button class="calendar-nav-btn" onclick="adjustCalendarMonth(1)">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </button>
-                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; border-radius: 4px;" onclick="goToToday()">Today</button>
-              </div>
-              <div class="calendar-stats">
-                <div class="calendar-stat-badge profit-positive" id="cal-stat-profit-container">
-                  <span class="stat-label">Monthly Stats:</span>
-                  <span id="cal-stat-profit" class="stat-value">$0.00</span>
-                </div>
-                <div class="calendar-stat-badge trading-days-badge" id="cal-stat-days-container">
-                  <span class="stat-label">Trading Days:</span>
-                  <span id="cal-stat-days" class="stat-value">0</span>
-                </div>
-              </div>
-            </div>
-            
-            <div class="calendar-grid">
-              <div class="calendar-weekdays">
-                <div class="weekday">Mon</div>
-                <div class="weekday">Tue</div>
-                <div class="weekday">Wed</div>
-                <div class="weekday">Thu</div>
-                <div class="weekday">Fri</div>
-                <div class="weekday">Sat</div>
-                <div class="weekday">Sun</div>
-              </div>
-              <div class="calendar-days" id="calendar-days-container">
-                <!-- Days will be dynamically generated by JS -->
-              </div>
-            </div>
-          </section>
-
-          <!-- Day-of-Week & Duration Cycle Analysis Section -->
-          <section class="cycle-analysis-panel" style="margin-top: 24px; display: flex; flex-direction: column; gap: 20px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;">
-              <div>
-                <h2 class="panel-title" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text-primary);">Day-of-Week & Duration Cycle Analysis</h2>
-                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Comprehensive analysis for multi-day holding periods & entry/exit days</div>
-              </div>
-            </div>
-
-            <!-- Top Cards Grid: Entry Day, Exit Day, Hold Duration Buckets -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
-              <!-- Entry Day Breakdown Card -->
-              <section class="chart-panel" style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;">
-                  <span>Entry Day Performance</span>
-                  <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">When position opened</span>
-                </div>
-                <div id="entry-day-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-              </section>
-
-              <!-- Exit Day Breakdown Card -->
-              <section class="chart-panel" style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;">
-                  <span>Exit Day Performance</span>
-                  <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">When position closed</span>
-                </div>
-                <div id="exit-day-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-              </section>
-
-              <!-- Hold Duration Buckets Card -->
-              <section class="chart-panel" style="padding: 18px; display: flex; flex-direction: column; gap: 12px;">
-                <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between;">
-                  <span>Hold Duration Buckets</span>
-                  <span style="font-size: 0.7rem; color: var(--text-muted); font-weight: 500;">Holding time length</span>
-                </div>
-                <div id="duration-bucket-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
-              </section>
-            </div>
-
-            <!-- Bottom Matrix: Entry -> Exit Day Heatmap -->
-            <section class="chart-panel" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: flex; align-items: center; justify-content: space-between;">
-                <div>
-                  <div style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">Entry &rarr; Exit Holding Matrix</div>
-                  <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Net PnL & Win Rate for multi-day holding paths (Entry Day vs Exit Day)</div>
-                </div>
-                <div style="display: flex; gap: 14px; font-size: 0.72rem;">
-                  <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(5, 150, 105, 0.15); border: 1px solid #059669;"></span> Profit</span>
-                  <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(225, 29, 72, 0.15); border: 1px solid #e11d48;"></span> Loss</span>
-                  <span style="display: flex; align-items: center; gap: 5px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(100, 116, 139, 0.1); border: 1px solid var(--border-light);"></span> No Trades</span>
-                </div>
-              </div>
-
-              <div style="overflow-x: auto;">
-                <table class="metrics-table" id="entry-exit-matrix-table" style="width: 100%; border-collapse: separate; border-spacing: 6px; text-align: center;">
-                  <thead>
-                    <tr>
-                      <th style="text-align: left; padding: 10px; font-size: 0.8rem; color: var(--text-muted);">Entry \ Exit</th>
-                      <th style="padding: 10px; font-size: 0.8rem; width: 18%;">Monday</th>
-                      <th style="padding: 10px; font-size: 0.8rem; width: 18%;">Tuesday</th>
-                      <th style="padding: 10px; font-size: 0.8rem; width: 18%;">Wednesday</th>
-                      <th style="padding: 10px; font-size: 0.8rem; width: 18%;">Thursday</th>
-                      <th style="padding: 10px; font-size: 0.8rem; width: 18%;">Friday</th>
-                    </tr>
-                  </thead>
-                  <tbody id="entry-exit-matrix-body">
-                    <!-- Dynamic matrix rows generated by JS -->
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </section>
-          
+        <!-- NGOAI HOI / PHAN TICH TONG HOP (forex_analysis.js) -->
+        <div id="view-forex-analysis" class="view-panel" style="display: none; width: 100%; flex-direction: column; gap: 20px;">
+          <div id="fa-content" class="fa-content"></div>
         </div>
-        
+
         <!-- LUXURY COMING SOON VIEW -->
         <div id="view-coming-soon" class="view-panel" style="display: none; width: 100%;">
           <div class="luxury-coming-soon-scene">
@@ -580,52 +238,19 @@
 
         <!-- GENERAL OVERVIEW SUMMARY VIEW -->
         <div id="view-summary" class="view-panel" style="display: none; width: 100%;">
-          <div class="chart-panel" style="margin-bottom: 24px;">
-            <h2 class="panel-title" style="margin-bottom: 12px;">Tổng hợp tài khoản LIVE</h2>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Số dư và hiệu suất cộng gộp của các tài khoản FTMO và The5ers đang chạy tiền thật (LIVE).</p>
-            
-            <!-- Summary KPI Grid -->
-            <div class="kpi-grid" style="margin-bottom: 24px;">
-              <div class="kpi-card">
-                <span class="kpi-title">Total Initial Capital</span>
-                <span class="kpi-value" id="sum-initial-capital">$0.00</span>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-title">Total Account Balance</span>
-                <span class="kpi-value" id="sum-balance">$0.00</span>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-title">Total Net Profit</span>
-                <span class="kpi-value positive" id="sum-profit">+$0.00</span>
-              </div>
-              <div class="kpi-card">
-                <span class="kpi-title">Total Trades</span>
-                <span class="kpi-value" id="sum-total-trades">0</span>
-              </div>
+          <div class="sum-wrap">
+            <div class="kpi-grid sum-kpis">
+              <div class="kpi-card"><span class="kpi-title">Vốn ban đầu</span><span class="kpi-value" id="sum-initial-capital">—</span><span class="stk-sub" id="sum-initial-sub"></span></div>
+              <div class="kpi-card"><span class="kpi-title">Số dư</span><span class="kpi-value" id="sum-balance">—</span><span class="stk-sub" id="sum-balance-sub"></span></div>
+              <div class="kpi-card"><span class="kpi-title">Lãi / lỗ</span><span class="kpi-value" id="sum-profit">—</span><span class="stk-sub" id="sum-profit-sub"></span></div>
+              <div class="kpi-card"><span class="kpi-title">Số lệnh</span><span class="kpi-value" id="sum-total-trades">—</span><span class="stk-sub" id="sum-trades-sub"></span></div>
             </div>
-            
-            <!-- Accounts Performance Table -->
-            <h3 style="font-size: 1rem; font-weight:600; margin-bottom: 16px; display:flex; align-items:center; gap:8px;">
-              <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent-orange);"></span>
-              Detailed Performance Table
-            </h3>
-            
-            <div style="overflow-x: auto; width: 100%; border-radius: var(--border-radius-md); border: 1px solid var(--border-glass);">
-              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
-                <thead>
-                  <tr style="background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border-glass); color: var(--text-secondary);">
-                    <th style="padding: 14px 20px;">Account</th>
-                    <th style="padding: 14px 20px;">Capital</th>
-                    <th style="padding: 14px 20px;">Current Balance</th>
-                    <th style="padding: 14px 20px;">Net Profit</th>
-                    <th style="padding: 14px 20px;">Win Rate</th>
-                    <th style="padding: 14px 20px;">Status</th>
-                  </tr>
-                </thead>
-                <tbody id="summary-table-body">
-                  <!-- Generated dynamically in JS -->
-                </tbody>
-              </table>
+            <div class="chart-panel">
+              <h2 class="panel-title">Tài khoản thật</h2>
+              <div class="stk-table-wrap"><table class="stk-table">
+                <thead><tr><th>Tài khoản</th><th class="num">Vốn</th><th class="num">Số dư</th><th class="num">Lãi / lỗ</th><th class="num">% vốn</th><th class="num">Tỷ lệ thắng</th><th class="num">Số lệnh</th></tr></thead>
+                <tbody id="summary-table-body"></tbody>
+              </table></div>
             </div>
           </div>
         </div>
@@ -634,47 +259,72 @@
     </main>
   </div>
 
+  <!-- Cổ phiếu: hộp Mua / Sửa / Bán (stocks.js) -->
+  <div class="modal-overlay" id="stk-modal" style="display: none;" onclick="if (event.target === this) closeStockModal()">
+    <div class="token-modal-card stk-modal-card">
+      <div class="stk-modal-head">
+        <h3 id="stk-modal-title">Mua</h3>
+        <button class="token-modal-close-btn" type="button" onclick="closeStockModal()">&times;</button>
+      </div>
+      <form class="stk-modal-form" onsubmit="submitStockModal(event)" oninput="updateStockModalPreview()">
+        <div class="stk-modal-hint" id="stk-modal-hint"></div>
+        <div class="stk-modal-fields">
+          <label><span id="stk-modal-date-label">Ngày mua</span><input class="form-control" id="stk-modal-date" type="date" required></label>
+          <label><span id="stk-modal-price-label">Giá mua (đồng)</span><input class="form-control" id="stk-modal-price" type="number" min="1" step="any" required></label>
+          <label><span>Số cổ phiếu</span><input class="form-control" id="stk-modal-qty" type="number" min="1" step="1" required></label>
+        </div>
+        <div class="stk-modal-preview" id="stk-modal-preview"></div>
+        <div class="stk-modal-warn" id="stk-modal-warn"></div>
+        <div class="stk-modal-actions">
+          <button type="button" class="btn-premium-no" onclick="closeStockModal()">Huỷ</button>
+          <button type="submit" class="btn-premium-yes" id="stk-modal-submit">Thêm vào danh mục</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Token Modal (FTMO / The5ers) -->
   <div class="modal-overlay" id="token-modal" style="display: none;">
-    <div class="token-modal-card" style="gap: 16px; padding: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.06); padding-bottom: 12px;">
-        <h3 style="font-size: 1.15rem;" id="token-modal-title">Cập nhật dữ liệu</h3>
+    <div class="token-modal-card">
+      <div class="token-modal-head">
+        <h3 id="token-modal-title">Cập nhật dữ liệu</h3>
         <button class="token-modal-close-btn" onclick="closeTokenModal()">&times;</button>
       </div>
 
-      <form id="token-input-form" style="display: flex; flex-direction: column; gap: 14px; margin: 0;" onsubmit="handleTokenSubmit(event)">
+      <form id="token-input-form" style="display: flex; flex-direction: column; gap: 16px; margin: 0;" onsubmit="handleTokenSubmit(event)">
         <div class="token-broker-tabs" id="token-broker-tabs">
           <button type="button" data-broker="FTMO" onclick="selectSyncBroker('FTMO')">FTMO</button>
           <button type="button" data-broker="The5ers" onclick="selectSyncBroker('The5ers')">The5ers</button>
         </div>
         <ol class="token-steps" id="token-steps"></ol>
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-          <label for="the5ers-token-field" style="font-size: 0.8rem; color: #475569; font-weight: 600; text-align: left;" id="token-field-label">Token:</label>
-          <textarea id="the5ers-token-field" class="token-textarea" rows="4" placeholder="Dán token vào đây (Bearer eyJ... hoặc cả đoạn cURL)"></textarea>
-          <span class="token-note" id="token-note"></span>
+        <div class="token-field">
+          <label for="the5ers-token-field" id="token-field-label">Token:</label>
+          <textarea id="the5ers-token-field" class="token-textarea" rows="3" placeholder="Bearer eyJ..."></textarea>
         </div>
-        <div style="display: flex; gap: 14px; justify-content: flex-end; margin-top: 6px;">
+        <div class="token-modal-actions">
           <button type="button" class="btn-premium-no" onclick="closeTokenModal()">Đóng</button>
           <button type="submit" class="btn-premium-yes" id="btn-token-submit">Cập nhật</button>
         </div>
       </form>
 
       <!-- Loading Indicator -->
-      <div id="token-loading" style="display: none; text-align: center; padding: 15px 0;">
-        <div class="spinner" style="margin: 0 auto 12px auto; width: 28px; height: 28px; border: 3.5px solid rgba(0,0,0,0.05); border-top-color: #ff7a00; border-radius: 50%; animation: spin 1s linear infinite;"></div>
-        <span style="font-size: 0.85rem; font-weight: 600; color: #475569; display: block;" id="token-loading-text">Đang tải lệnh...</span>
+      <div id="token-loading" class="token-loading" style="display: none;">
+        <div class="spinner"></div>
+        <span id="token-loading-text">Đang tải lệnh...</span>
       </div>
     </div>
   </div>
 
   <!-- Dynamic Toast Notification (Hidden but styled) -->
   <div class="toast" id="toast-notif">
-    <div id="toast-icon" style="font-size: 1.2rem;"></div>
-    <div id="toast-message" style="font-size: 0.9rem; font-weight: 500;"></div>
+    <span class="toast-dot" id="toast-icon"></span>
+    <div id="toast-message"></div>
   </div>
 
   <!-- Main JavaScript App Logic -->
-  <script src="app.js?v=20261209"></script>
-  <script src="stocks.js?v=20261209"></script>
+  <script src="app.js?v=20261244"></script>
+  <script src="stocks.js?v=20261244"></script>
+  <script src="forex_account.js?v=20261244"></script>
+  <script src="forex_analysis.js?v=20261244"></script>
 </body>
 </html>
