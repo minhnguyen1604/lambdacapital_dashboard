@@ -471,6 +471,7 @@ function updateDateRangeDisplay() {
 }
 
 function renderAppFiltered() {
+  if (activeView === 'summary') { sumRender(); return; }   // Tổng quan (summary.js) lọc theo ngày riêng
   if (activeView === 'forex-analysis') { renderForexAnalysis(); return; }   // forex_analysis.js
   if (activeView !== 'forex-account') return;
   const config = ACCOUNTS_CONFIG[currentAccountId];
@@ -736,71 +737,6 @@ function getTradesForAccount(accId) {
     return typeof THE5ERS_5K_TRADES !== 'undefined' ? THE5ERS_5K_TRADES : [];
   }
   return [];
-}
-
-async function renderSummaryView() {
-  const tbody = document.getElementById('summary-table-body');
-  tbody.innerHTML = '';
-  
-  let totalCapital = 0;
-  let totalBalance = 0;
-  let totalProfit = 0;
-  let totalTrades = 0;
-  
-  // Chi cong gop tai khoan LIVE (dang chay tien that)
-  const accountIds = FOREX_ACCOUNTS.filter(a => a.group === 'live').map(a => a.id);
-  const results = [];
-  
-  for (const accId of accountIds) {
-    let trades = [];
-    try {
-      if (window.location.protocol !== 'file:') {
-        const res = await fetch(`/api/trades?account=${encodeURIComponent(accId)}`);
-        if (res.ok) {
-          trades = await res.json();
-        } else {
-          trades = getTradesForAccount(accId);
-        }
-      } else {
-        trades = getTradesForAccount(accId);
-      }
-    } catch (err) {
-      console.warn(`Could not fetch trades for ${accId} from server, using local fallback:`, err);
-      trades = getTradesForAccount(accId);
-    }
-    results.push({ accId, trades });
-  }
-  
-  let totalWins = 0;
-  const pct = (v, base) => base ? fmtSigned(v / base * 100, 1, '%') : '—';
-  tbody.innerHTML = results.map(({ accId, trades }) => {
-    const config = ACCOUNTS_CONFIG[accId];
-    const stats = calculateKPIs(config.capital, trades);
-    totalCapital += config.capital;
-    totalBalance += stats.balance;
-    totalProfit += stats.profit;
-    totalTrades += stats.totalTrades;
-    totalWins += stats.wins;
-    return `<tr class="sum-row" data-account="${escapeHtml(accId)}" onclick="switchAccount(this.dataset.account)" title="Xem tài khoản">
-      <td><b>${escapeHtml(config.name)}</b> <span class="acc-muted">#${escapeHtml(config.login)}</span></td>
-      <td class="num">${fmtUsd(config.capital)}</td>
-      <td class="num">${fmtUsd(stats.balance)}</td>
-      <td class="num acc-strong ${signCls(stats.profit)}">${fmtUsd(stats.profit, true)}</td>
-      <td class="num ${signCls(stats.profit)}">${pct(stats.profit, config.capital)}</td>
-      <td class="num">${stats.totalTrades ? fmtNum(stats.winrate, 0) + '%' : '—'} <span class="acc-muted">(${stats.wins}/${stats.totalTrades})</span></td>
-      <td class="num">${fmtNum(stats.totalTrades)}</td>
-    </tr>`;
-  }).join('');
-
-  const set = (id, text, cls) => { const el = document.getElementById(id); el.textContent = text; if (cls !== undefined) el.className = cls; };
-  set('sum-initial-capital', fmtUsd(totalCapital));
-  set('sum-initial-sub', `${results.length} tài khoản thật`);
-  set('sum-balance', fmtUsd(totalBalance));
-  set('sum-balance-sub', `${pct(totalBalance - totalCapital, totalCapital)} so với vốn`, `stk-sub ${signCls(totalBalance - totalCapital)}`);
-  set('sum-profit', fmtUsd(totalProfit, true), `kpi-value ${signCls(totalProfit)}`);
-  set('sum-profit-sub', totalTrades ? `Kỳ vọng ${fmtUsd(totalProfit / totalTrades, true)} / lệnh` : 'Chưa có lệnh');
-  set('sum-total-trades', fmtNum(totalTrades));
-  set('sum-trades-sub', totalTrades ? `Thắng ${totalWins}/${totalTrades} · ${fmtNum(totalWins / totalTrades * 100, 0)}%` : '');
 }
 
 // --- Helpers ---

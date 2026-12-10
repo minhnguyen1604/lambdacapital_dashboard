@@ -2888,3 +2888,18 @@ select.config-control {
 .cal-dd-foot button { padding: 0; border: none; background: none; cursor: pointer; font-family: var(--font-sans); font-size: var(--fs-xs); color: var(--accent-text); }
 .cal-dot.low { background: transparent; box-shadow: inset 0 0 0 1.5px var(--warning); }
 .cal-table .cal-none td { color: var(--text-muted); }
+
+/* Tổng quan: tiền lãi từ các tài khoản thật (summary.js) */
+.sum-chart { height: 260px; }
+.sum-splits { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.sum-split { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sum-split i, .sum-dot { display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-full); flex: none; }
+.sum-dot { margin-right: var(--space-2); vertical-align: 1px; }
+.sum-period-sub { font-size: var(--fs-sm); color: var(--text-muted); }
+.sum-ptable td, .sum-ptable th, .sum-atable td, .sum-atable th { white-space: nowrap; }
+.sum-atable tfoot td { border-top: 1px solid var(--border); border-bottom: none; }
+.sum-share-cell { width: 26%; }
+.sum-share { display: flex; align-items: center; gap: var(--space-3); }
+.sum-share-bar { flex: 1; height: 6px; border-radius: var(--radius-full); background: var(--bg-muted); overflow: hidden; }
+.sum-share-bar i { display: block; height: 100%; border-radius: var(--radius-full); }
+.sum-share span { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
