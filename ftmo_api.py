@@ -207,6 +207,22 @@ def size_label(capital) -> str:
 STAGE_NAMES = {'challenge': 'Challenge', 'verification': 'Verification', 'ftmo_account': 'FTMO Account'}
 
 
+# Luat quy FTMO (% von ban dau): muc tieu loi nhuan, lo toi da trong ngay, lo toi da.
+# None = khong co muc tieu (tai khoan that).
+RULES = {
+    ('two_step', 'challenge'):    {'target': 10, 'daily': 5, 'max': 10},
+    ('two_step', 'verification'): {'target': 5,  'daily': 5, 'max': 10},
+    ('two_step', 'ftmo_account'): {'target': None, 'daily': 5, 'max': 10},
+    ('one_step', 'challenge'):    {'target': 10, 'daily': 3, 'max': 10},
+    ('one_step', 'verification'): {'target': 10, 'daily': 3, 'max': 10},
+    ('one_step', 'ftmo_account'): {'target': None, 'daily': 3, 'max': 10},
+}
+
+
+def rules_for(acc: dict):
+    return RULES.get(((acc.get('product_line') or '').lower(), (acc.get('type') or '').lower()))
+
+
 def classify(acc: dict) -> dict:
     """Xep tai khoan vao nhom live / challenge / ended va dat nhan vong thi."""
     typ = (acc.get('type') or '').lower()
@@ -306,6 +322,7 @@ def list_accounts(db_file=DB_FTMO) -> list[dict]:
             'stage': info['stage'],
             'state': info['state'],
             'end_at': r['end_at'],
+            'rules': rules_for(r),
             'last_sync': r['last_sync'],
             'trades_count': r['trades_count'] or 0,
         })
@@ -330,6 +347,10 @@ def get_trades(login, db_file=DB_FTMO) -> list[dict]:
             'close_time': r['close_time'],
             'symbol': r['symbol'],
             'direction': r['type'] or 'BUY',
+            'volume': r['volume'],
+            'open_price': r['open_price'],
+            'close_price': r['close_price'],
+            'pips': r['pips'],
             'amount': r['net_profit'] or 0.0,
             'rr': r['rr'] if r['rr'] is not None else 2.0,
             'duration': r['duration'] or 0,

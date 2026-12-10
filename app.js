@@ -1,5 +1,13 @@
 // LC Dashboard Application Logic - SQLite Backend Driven (English Edition)
 
+// Biểu đồ theo quy chuẩn giao diện (design/ds.css): font Inter, chữ trục xám nhạt, lưới mảnh
+if (window.Chart) {
+  Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = '#64748b';
+  Chart.defaults.borderColor = '#f1f5f9';
+}
+
 // === Du lieu du phong khi mo truc tiep bang file:// (dong bo tu data/*.xlsx) ===
 // Chi dung khi mo index.html bang file:// (khong co server). Sinh tu data/FTMO_10k_Challenge.xlsx.
 const FTMO_10K_TRADES = [{"id":151874883,"date":"2026-07-23","symbol":"USDJPY","direction":"BUY","amount":138.53,"rr":5.0,"duration":230754},{"id":151873970,"date":"2026-07-23","symbol":"USDJPY","direction":"BUY","amount":58.73,"rr":5.0,"duration":231025},{"id":151099924,"date":"2026-07-17","symbol":"USDJPY","direction":"BUY","amount":-5.98,"rr":2.1,"duration":83200},{"id":149659823,"date":"2026-07-14","symbol":"XAUUSD","direction":"SELL","amount":26.97,"rr":5.0,"duration":114056},{"id":146852216,"date":"2026-07-03","symbol":"BTCUSD","direction":"BUY","amount":17.11,"rr":3.1,"duration":111129},{"id":146813697,"date":"2026-07-03","symbol":"BTCUSD","direction":"BUY","amount":48.59,"rr":2.1,"duration":119227},{"id":146160046,"date":"2026-07-01","symbol":"BTCUSD","direction":"SELL","amount":1.79,"rr":5.0,"duration":41536},{"id":145615795,"date":"2026-06-30","symbol":"USDJPY","direction":"BUY","amount":196.61,"rr":5.0,"duration":106835},{"id":143893593,"date":"2026-06-25","symbol":"GBPUSD","direction":"SELL","amount":44.18,"rr":5.0,"duration":177559},{"id":143893506,"date":"2026-06-23","symbol":"BTCUSD","direction":"SELL","amount":-8.17,"rr":2.0,"duration":4},{"id":141152513,"date":"2026-06-12","symbol":"BTCUSD","direction":"BUY","amount":0.25,"rr":2.4,"duration":27570},{"id":141152493,"date":"2026-06-12","symbol":"BTCUSD","direction":"SELL","amount":-2.79,"rr":2.0,"duration":4},{"id":137218824,"date":"2026-06-01","symbol":"BTCUSD","direction":"SELL","amount":201.67,"rr":5.0,"duration":42718},{"id":135856933,"date":"2026-05-27","symbol":"XAUUSD","direction":"SELL","amount":212.75,"rr":5.0,"duration":90935},{"id":135205689,"date":"2026-05-22","symbol":"XAUUSD","direction":"SELL","amount":-15.72,"rr":2.7,"duration":16327},{"id":132639693,"date":"2026-05-15","symbol":"XAUUSD","direction":"SELL","amount":202.9,"rr":5.0,"duration":91993},{"id":130737445,"date":"2026-05-07","symbol":"GBPUSD","direction":"BUY","amount":-51.5,"rr":2.1,"duration":1520},{"id":130636471,"date":"2026-05-07","symbol":"GBPUSD","direction":"SELL","amount":-57.5,"rr":2.1,"duration":2411},{"id":130595787,"date":"2026-05-07","symbol":"GBPUSD","direction":"BUY","amount":-51.5,"rr":2.1,"duration":9731},{"id":129988602,"date":"2026-05-05","symbol":"GBPUSD","direction":"BUY","amount":100.32,"rr":2.3,"duration":9621},{"id":129959265,"date":"2026-05-05","symbol":"GBPUSD","direction":"SELL","amount":-67.63,"rr":1.0,"duration":899},{"id":129816986,"date":"2026-05-05","symbol":"GBPUSD","direction":"SELL","amount":-54.5,"rr":2.1,"duration":9108},{"id":129124140,"date":"2026-05-01","symbol":"GBPUSD","direction":"BUY","amount":0.97,"rr":5.0,"duration":2633},{"id":129001725,"date":"2026-05-01","symbol":"GBPUSD","direction":"BUY","amount":-3.2,"rr":5.0,"duration":5896},{"id":128217365,"date":"2026-04-29","symbol":"GBPUSD","direction":"SELL","amount":101.92,"rr":1.9,"duration":12842},{"id":127289434,"date":"2026-04-24","symbol":"GBPUSD","direction":"BUY","amount":100.18,"rr":5.0,"duration":11311},{"id":126996129,"date":"2026-04-24","symbol":"GBPUSD","direction":"SELL","amount":-76.68,"rr":2.1,"duration":68328},{"id":126778210,"date":"2026-04-23","symbol":"GBPUSD","direction":"SELL","amount":-94.25,"rr":2.3,"duration":13714},{"id":126458662,"date":"2026-04-22","symbol":"USDJPY","direction":"SELL","amount":-59.32,"rr":2.5,"duration":3550},{"id":126426526,"date":"2026-04-22","symbol":"USDJPY","direction":"BUY","amount":-106.89,"rr":2.1,"duration":2354},{"id":126305624,"date":"2026-04-22","symbol":"GBPUSD","direction":"BUY","amount":-68.86,"rr":2.2,"duration":24249},{"id":125784334,"date":"2026-04-21","symbol":"USDJPY","direction":"BUY","amount":184.97,"rr":4.5,"duration":60286},{"id":124949948,"date":"2026-04-17","symbol":"XAUUSD","direction":"SELL","amount":-27.62,"rr":3.3,"duration":37701},{"id":124947876,"date":"2026-04-17","symbol":"XAUUSD","direction":"SELL","amount":-67.1,"rr":2.4,"duration":38028},{"id":124290517,"date":"2026-04-16","symbol":"EURUSD","direction":"BUY","amount":0.58,"rr":5.0,"duration":63253},{"id":124507345,"date":"2026-04-16","symbol":"USDJPY","direction":"SELL","amount":-59.51,"rr":2.1,"duration":21215},{"id":122511780,"date":"2026-04-10","symbol":"GBPUSD","direction":"BUY","amount":6.42,"rr":1.9,"duration":49180},{"id":122516521,"date":"2026-04-10","symbol":"XAUUSD","direction":"BUY","amount":-0.43,"rr":2.7,"duration":48672},{"id":121421016,"date":"2026-04-07","symbol":"USDJPY","direction":"BUY","amount":0.53,"rr":5.0,"duration":45133},{"id":120082581,"date":"2026-04-01","symbol":"GBPUSD","direction":"BUY","amount":189.84,"rr":4.4,"duration":23627},{"id":118036318,"date":"2026-03-27","symbol":"USDJPY","direction":"BUY","amount":48.76,"rr":5.0,"duration":119435},{"id":117671822,"date":"2026-03-25","symbol":"USDJPY","direction":"SELL","amount":-101.7,"rr":2.1,"duration":24549},{"id":117582115,"date":"2026-03-24","symbol":"XAUUSD","direction":"BUY","amount":-32.04,"rr":0.5,"duration":1391},{"id":117534856,"date":"2026-03-24","symbol":"USDJPY","direction":"SELL","amount":-60.16,"rr":2.1,"duration":3373},{"id":117453032,"date":"2026-03-24","symbol":"USDJPY","direction":"BUY","amount":-49.09,"rr":2.7,"duration":4963},{"id":117314152,"date":"2026-03-24","symbol":"XAUUSD","direction":"BUY","amount":-48.0,"rr":2.1,"duration":20356},{"id":116863565,"date":"2026-03-23","symbol":"BTCUSD","direction":"SELL","amount":-58.39,"rr":2.2,"duration":19598},{"id":116824626,"date":"2026-03-23","symbol":"GBPUSD","direction":"SELL","amount":-99.84,"rr":2.0,"duration":4152},{"id":115178185,"date":"2026-03-18","symbol":"XAUUSD","direction":"SELL","amount":0.76,"rr":0.5,"duration":8972},{"id":115038813,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-13.98,"rr":3.7,"duration":5470},{"id":114812789,"date":"2026-03-17","symbol":"USDJPY","direction":"SELL","amount":188.77,"rr":5.0,"duration":21651},{"id":114861551,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-25.03,"rr":3.3,"duration":12894},{"id":114801748,"date":"2026-03-17","symbol":"XAUUSD","direction":"SELL","amount":-41.32,"rr":2.2,"duration":2006},{"id":114750174,"date":"2026-03-17","symbol":"XAUUSD","direction":"BUY","amount":-49.26,"rr":2.5,"duration":10248},{"id":114445953,"date":"2026-03-16","symbol":"EURUSD","direction":"SELL","amount":-51.2,"rr":2.2,"duration":1160},{"id":114377758,"date":"2026-03-16","symbol":"GBPUSD","direction":"SELL","amount":-37.8,"rr":2.5,"duration":5304},{"id":114377637,"date":"2026-03-16","symbol":"USDJPY","direction":"SELL","amount":-3.42,"rr":2.0,"duration":5},{"id":114346959,"date":"2026-03-16","symbol":"USDJPY","direction":"BUY","amount":-37.67,"rr":2.1,"duration":3233},{"id":113749300,"date":"2026-03-13","symbol":"GBPUSD","direction":"SELL","amount":3.47,"rr":1.8,"duration":1925},{"id":113627685,"date":"2026-03-12","symbol":"USDJPY","direction":"SELL","amount":-60.71,"rr":2.9,"duration":5158},{"id":113321679,"date":"2026-03-12","symbol":"XAUUSD","direction":"BUY","amount":13.58,"rr":2.3,"duration":15379},{"id":113121683,"date":"2026-03-12","symbol":"XAUUSD","direction":"SELL","amount":24.62,"rr":5.0,"duration":50331},{"id":112982636,"date":"2026-03-11","symbol":"GBPUSD","direction":"SELL","amount":-49.36,"rr":2.5,"duration":3555},{"id":112296989,"date":"2026-03-11","symbol":"XAUUSD","direction":"BUY","amount":18.94,"rr":5.0,"duration":119287},{"id":111239745,"date":"2026-03-06","symbol":"GBPUSD","direction":"BUY","amount":-9.91,"rr":2.2,"duration":25430},{"id":110965735,"date":"2026-03-06","symbol":"XAUUSD","direction":"SELL","amount":3.82,"rr":5.0,"duration":43620},{"id":109193967,"date":"2026-03-02","symbol":"USDJPY","direction":"BUY","amount":100.06,"rr":5.0,"duration":15925},{"id":108588199,"date":"2026-02-27","symbol":"XAUUSD","direction":"BUY","amount":-34.56,"rr":2.9,"duration":29197},{"id":107933215,"date":"2026-02-26","symbol":"GBPUSD","direction":"BUY","amount":4.27,"rr":5.0,"duration":57837},{"id":107684446,"date":"2026-02-25","symbol":"USDJPY","direction":"BUY","amount":110.89,"rr":4.5,"duration":10543},{"id":107142827,"date":"2026-02-24","symbol":"GBPUSD","direction":"SELL","amount":-9.16,"rr":2.7,"duration":35458},{"id":107230275,"date":"2026-02-24","symbol":"US100.CASH","direction":"SELL","amount":-25.58,"rr":2.0,"duration":11161},{"id":107002911,"date":"2026-02-24","symbol":"US100.CASH","direction":"SELL","amount":-23.82,"rr":2.1,"duration":35570},{"id":106139975,"date":"2026-02-20","symbol":"XAUUSD","direction":"BUY","amount":14.38,"rr":3.3,"duration":17509},{"id":105145051,"date":"2026-02-18","symbol":"USDJPY","direction":"BUY","amount":95.41,"rr":5.0,"duration":49948},{"id":105008405,"date":"2026-02-17","symbol":"USDJPY","direction":"BUY","amount":-49.7,"rr":2.2,"duration":12294},{"id":104743632,"date":"2026-02-17","symbol":"USDJPY","direction":"SELL","amount":-47.42,"rr":2.2,"duration":16480},{"id":104452577,"date":"2026-02-17","symbol":"EURUSD","direction":"SELL","amount":12.57,"rr":5.0,"duration":71443}];
@@ -30,8 +38,6 @@ const SYSTEM_DATE = new Date();
 
 let currentAccountId = null;
 let activeView = 'forex-account'; // 'forex-account', 'stock' (stocks.js), 'summary'
-let activeCalendarDate = new Date(SYSTEM_DATE.getFullYear(), SYSTEM_DATE.getMonth(), 1); // Year/Month view state
-let chartInstance = null;
 let currentAccountTrades = [];
 let dateRangeStart = null; // null = no start constraint
 let dateRangeEnd = null;   // null = no end constraint
@@ -56,6 +62,8 @@ async function initForexAccounts() {
   renderSidebarAccounts();
   const saved = localStorage.getItem('lc-last-account');
   const fallback = (FOREX_ACCOUNTS.find(a => a.group === 'live') || FOREX_ACCOUNTS[0] || {}).id;
+  if (saved === 'forex-analysis') { switchForexAnalysis(); return; }
+  if (saved === 'calendar') { switchCalendar(); return; }
   const startId = isForexAccount(saved) ? saved : fallback;
   if (startId) {
     switchAccount(startId, null, { silent: true });
@@ -115,21 +123,17 @@ function renderSidebarAccounts() {
     const accounts = FOREX_ACCOUNTS.filter(a => a.group === group.key);
     const listId = `grp-${group.key}`;
     const items = accounts.length ? accounts.map(acc => `
-        <div class="nav-nested-item account-item${acc.paused ? ' account-paused' : ''}" id="acc-${escapeHtml(acc.id)}" data-account="${escapeHtml(acc.id)}" onclick="switchAccount(this.dataset.account)">
+        <div class="nav-nested-item account-item${acc.paused ? ' account-paused' : ''}" id="acc-${escapeHtml(acc.id)}" data-account="${escapeHtml(acc.id)}" onclick="switchAccount(this.dataset.account)"
+             title="#${escapeHtml(acc.login)} · ${escapeHtml(acc.stage)}${acc.state ? ' · ' + escapeHtml(acc.state) : ''}">
           <div class="account-item-top">
             <span class="account-name">${escapeHtml(acc.name)}</span>
-            <span class="account-login">#${escapeHtml(acc.login)}</span>
+            <span class="account-login">··${escapeHtml(String(acc.login).slice(-4))}</span>
           </div>
-          <div class="account-stage">${escapeHtml(acc.stage)}${acc.state ? ` · <span class="account-state">${acc.paused ? '&#128274; ' : ''}${escapeHtml(acc.state)}</span>` : ''}</div>
         </div>`).join('')
       : `<div class="account-empty">${group.emptyText}</div>`;
     return `
       <div class="nav-sub-item account-group-header group-${group.key}${group.collapsed ? ' collapsed' : ''}" onclick="toggleNavGroup('${listId}')">
-        <span class="account-group-title">
-          <span class="account-group-dot" style="background:${group.dot};"></span>
-          ${group.label}
-          <span class="account-group-count">${accounts.length}</span>
-        </span>
+        <span class="account-group-title">${group.label}</span>
         ${chevron}
       </div>
       <div class="nav-nested-list" id="${listId}" style="max-height: ${group.collapsed ? '0px' : '1500px'};">${items}
@@ -150,25 +154,21 @@ function formatSyncTime(value) {
 
 function updateAccountHeader(accountId) {
   const acc = ACCOUNTS_CONFIG[accountId];
-  const badge = document.getElementById('header-stage-badge');
   const syncLabel = document.getElementById('last-sync-label');
   const syncBtn = document.getElementById('sync-data-trigger');
   const isForex = isForexAccount(accountId);
 
-  if (badge) {
-    badge.style.display = isForex ? '' : 'none';
-    if (isForex) {
-      badge.className = `account-stage-badge stage-${acc.paused ? 'paused' : acc.group}`;
-      badge.textContent = `${acc.stage}${acc.state ? ' · ' + acc.state : ''}`;
-    }
-  }
   if (syncLabel) {
-    syncLabel.style.display = isForex ? '' : 'none';
+    syncLabel.style.display = 'none';
     if (isForex) syncLabel.textContent = formatSyncTime(acc.last_sync);
   }
   // Chua co tai khoan nao (lan dau): van hien nut de dan token
-  const noAccounts = activeView === 'forex-account' && FOREX_ACCOUNTS.length === 0;
-  if (syncBtn) syncBtn.style.display = (isForex || noAccounts) ? '' : 'none';
+  // Nut "Cap nhat du lieu" (dan token FTMO / The5ers) luon o goc tren ben phai, tru tab Co phieu
+  // (tab do co nut "Cap nhat gia" rieng)
+  if (syncBtn) syncBtn.style.display = activeView === 'stock' || activeView === 'calendar' ? 'none' : '';
+  // Nut chon che do + so lenh cua tab Phan tich tong hop (forex_analysis.js) nam tren thanh tieu de
+  const extra = document.getElementById('header-extra');
+  if (extra && activeView !== 'forex-analysis') extra.innerHTML = '';
 }
 
 // --- Toggle Sidebar ---
@@ -177,13 +177,6 @@ function toggleSidebar() {
   appContainer.classList.toggle('sidebar-collapsed');
   const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
   localStorage.setItem('sidebar-collapsed', isCollapsed ? 'true' : 'false');
-  
-  // Resize Chart.js to fit the expanded/contracted viewport width
-  if (chartInstance) {
-    setTimeout(() => {
-      chartInstance.resize();
-    }, 510);
-  }
 }
 
 // --- Toggle Sidebar Accordion ---
@@ -229,7 +222,7 @@ function switchAccount(accountId, breadcrumbText, options = {}) {
   }
   
   // Update breadcrumb
-  document.getElementById('current-breadcrumb-path').textContent = breadcrumbText || 'Ngoại hối';
+  setBreadcrumb(breadcrumbText || 'Ngoại hối');
   updateAccountHeader(accountId);
 
   // Update panels visibility
@@ -237,6 +230,8 @@ function switchAccount(accountId, breadcrumbText, options = {}) {
     document.getElementById('view-forex-account').style.display = 'flex';
     document.getElementById('view-stock').style.display = 'none';
     document.getElementById('view-summary').style.display = 'none';
+    document.getElementById('view-calendar').style.display = 'none';
+    document.getElementById('view-forex-analysis').style.display = 'none';
     document.getElementById('view-coming-soon').style.display = 'none';
     
     // Show top header on workspace view
@@ -256,6 +251,8 @@ function switchAccount(accountId, breadcrumbText, options = {}) {
     document.getElementById('view-forex-account').style.display = 'none';
     document.getElementById('view-stock').style.display = 'none';
     document.getElementById('view-summary').style.display = 'none';
+    document.getElementById('view-calendar').style.display = 'none';
+    document.getElementById('view-forex-analysis').style.display = 'none';
     document.getElementById('view-coming-soon').style.display = 'flex';
     
     const breadcrumbContainer = document.getElementById('header-breadcrumbs-container');
@@ -298,6 +295,8 @@ function switchMainView(viewType, viewName) {
   document.getElementById('view-forex-account').style.display = 'none';
   document.getElementById('view-stock').style.display = 'none';
   document.getElementById('view-summary').style.display = 'none';
+  document.getElementById('view-calendar').style.display = 'none';
+  document.getElementById('view-forex-analysis').style.display = 'none';
   document.getElementById('view-coming-soon').style.display = 'none';
   
   const filterTrigger = document.getElementById('filter-dropdown-trigger');
@@ -317,7 +316,7 @@ function switchMainView(viewType, viewName) {
     restartComingSoonAnimation();
   }
   
-  document.getElementById('current-breadcrumb-path').innerText = viewName;
+  setBreadcrumb(viewName);
 }
 
 // --- Restart Coming Soon Animation ---
@@ -458,22 +457,24 @@ function updateDateRangeDisplay() {
   const label = document.getElementById('date-range-display');
   if (!label) return;
   if (!dateRangeStart && !dateRangeEnd) {
-    label.textContent = 'All Time';
+    label.textContent = 'Toàn thời gian';
     return;
   }
-  const fmt = (d) => d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '...';
+  const fmt = (d) => d ? d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '...';
   if (!dateRangeStart) {
-    label.textContent = `Until ${fmt(dateRangeEnd)}`;
+    label.textContent = `Đến ${fmt(dateRangeEnd)}`;
   } else if (!dateRangeEnd) {
-    label.textContent = `From ${fmt(dateRangeStart)}`;
+    label.textContent = `Từ ${fmt(dateRangeStart)}`;
   } else {
     label.textContent = `${fmt(dateRangeStart)} - ${fmt(dateRangeEnd)}`;
   }
 }
 
 function renderAppFiltered() {
+  if (activeView === 'forex-analysis') { renderForexAnalysis(); return; }   // forex_analysis.js
   if (activeView !== 'forex-account') return;
   const config = ACCOUNTS_CONFIG[currentAccountId];
+  if (!config) return;   // chua co tai khoan nao (chua dan token): khong co gi de loc
   
   // Filter trades by date range
   let filteredTrades = currentAccountTrades;
@@ -487,173 +488,8 @@ function renderAppFiltered() {
     });
   }
   
-  // Calculate KPIs for filtered trades
-  const stats = calculateKPIs(config.capital, filteredTrades);
-  
-  // Render KPI values (updates risk card and performance metrics table)
-  updateKPIDom(stats);
-  
-  // Render Capital Growth / Drawdown Chart for filtered trades
-  renderCapitalChart(filteredTrades);
-  
-  // Render Calendar (remains separate, showing all trades for the active calendar month)
-  renderCalendar(currentAccountTrades);
-  
-  // Render Day-of-Week & Duration Cycle Analysis
-  renderCycleAnalysis(filteredTrades);
-}
-
-function renderCycleAnalysis(trades) {
-  const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-  
-  const parseDayOfWeek = (timeStr) => {
-    if (!timeStr) return null;
-    const d = new Date(timeStr);
-    if (isNaN(d.getTime())) return null;
-    const day = d.getDay(); // 0 = Sun, 1 = Mon, ..., 5 = Fri, 6 = Sat
-    if (day >= 1 && day <= 5) return day - 1; // 0..4 for Mon..Fri
-    return null;
-  };
-
-  const entryStats = [0, 1, 2, 3, 4].map(() => ({ count: 0, wins: 0, profit: 0 }));
-  const exitStats = [0, 1, 2, 3, 4].map(() => ({ count: 0, wins: 0, profit: 0 }));
-  
-  const matrix = Array.from({ length: 5 }, () =>
-    Array.from({ length: 5 }, () => ({ count: 0, wins: 0, profit: 0 }))
-  );
-
-  const durationBuckets = [
-    { label: 'Intraday (< 24h)', minSec: 0, maxSec: 86400, count: 0, wins: 0, profit: 0 },
-    { label: '1 Day (24h - 48h)', minSec: 86400, maxSec: 172800, count: 0, wins: 0, profit: 0 },
-    { label: '2 Days (48h - 72h)', minSec: 172800, maxSec: 259200, count: 0, wins: 0, profit: 0 },
-    { label: '3+ Days (> 72h)', minSec: 259200, maxSec: Infinity, count: 0, wins: 0, profit: 0 }
-  ];
-
-  trades.forEach(t => {
-    const entryDayIdx = parseDayOfWeek(t.open_time || t.date);
-    const exitDayIdx = parseDayOfWeek(t.close_time || t.date);
-    const pnl = t.amount || 0;
-    const isWin = pnl > 0;
-    const durSec = t.duration || 0;
-
-    if (entryDayIdx !== null) {
-      entryStats[entryDayIdx].count++;
-      if (isWin) entryStats[entryDayIdx].wins++;
-      entryStats[entryDayIdx].profit += pnl;
-    }
-
-    if (exitDayIdx !== null) {
-      exitStats[exitDayIdx].count++;
-      if (isWin) exitStats[exitDayIdx].wins++;
-      exitStats[exitDayIdx].profit += pnl;
-    }
-
-    if (entryDayIdx !== null && exitDayIdx !== null) {
-      matrix[entryDayIdx][exitDayIdx].count++;
-      if (isWin) matrix[entryDayIdx][exitDayIdx].wins++;
-      matrix[entryDayIdx][exitDayIdx].profit += pnl;
-    }
-
-    durationBuckets.forEach(b => {
-      if (durSec >= b.minSec && durSec < b.maxSec) {
-        b.count++;
-        if (isWin) b.wins++;
-        b.profit += pnl;
-      }
-    });
-  });
-
-  const entryListEl = document.getElementById('entry-day-list');
-  if (entryListEl) {
-    entryListEl.innerHTML = dayNames.map((day, idx) => {
-      const s = entryStats[idx];
-      const winRate = s.count > 0 ? (s.wins / s.count) * 100 : 0;
-      const profitClass = s.profit >= 0 ? 'color: #059669;' : 'color: #e11d48;';
-      const profitSign = s.profit >= 0 ? '+' : '';
-      return `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(0,0,0,0.02); border-radius: 6px; font-size: 0.78rem;">
-          <div style="font-weight: 600; width: 80px;">${day}</div>
-          <div style="color: var(--text-muted); text-align: center; width: 60px;">${s.count} trades</div>
-          <div style="font-weight: 600; width: 70px; text-align: right;">${winRate.toFixed(0)}% WR</div>
-          <div style="font-weight: 700; width: 90px; text-align: right; ${profitClass}">${profitSign}${formatCurrency(s.profit)}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  const exitListEl = document.getElementById('exit-day-list');
-  if (exitListEl) {
-    exitListEl.innerHTML = dayNames.map((day, idx) => {
-      const s = exitStats[idx];
-      const winRate = s.count > 0 ? (s.wins / s.count) * 100 : 0;
-      const profitClass = s.profit >= 0 ? 'color: #059669;' : 'color: #e11d48;';
-      const profitSign = s.profit >= 0 ? '+' : '';
-      return `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(0,0,0,0.02); border-radius: 6px; font-size: 0.78rem;">
-          <div style="font-weight: 600; width: 80px;">${day}</div>
-          <div style="color: var(--text-muted); text-align: center; width: 60px;">${s.count} trades</div>
-          <div style="font-weight: 600; width: 70px; text-align: right;">${winRate.toFixed(0)}% WR</div>
-          <div style="font-weight: 700; width: 90px; text-align: right; ${profitClass}">${profitSign}${formatCurrency(s.profit)}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  const bucketListEl = document.getElementById('duration-bucket-list');
-  if (bucketListEl) {
-    bucketListEl.innerHTML = durationBuckets.map(b => {
-      const winRate = b.count > 0 ? (b.wins / b.count) * 100 : 0;
-      const profitClass = b.profit >= 0 ? 'color: #059669;' : 'color: #e11d48;';
-      const profitSign = b.profit >= 0 ? '+' : '';
-      return `
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; background: rgba(0,0,0,0.02); border-radius: 6px; font-size: 0.78rem;">
-          <div style="font-weight: 600; width: 110px;">${b.label}</div>
-          <div style="color: var(--text-muted); text-align: center; width: 50px;">${b.count} t</div>
-          <div style="font-weight: 600; width: 65px; text-align: right;">${winRate.toFixed(0)}% WR</div>
-          <div style="font-weight: 700; width: 85px; text-align: right; ${profitClass}">${profitSign}${formatCurrency(b.profit)}</div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  const matrixBodyEl = document.getElementById('entry-exit-matrix-body');
-  if (matrixBodyEl) {
-    matrixBodyEl.innerHTML = dayNames.map((eDay, eIdx) => {
-      const cellsHtml = dayNames.map((xDay, xIdx) => {
-        const cell = matrix[eIdx][xIdx];
-        if (cell.count === 0) {
-          return `
-            <td style="padding: 10px; background: rgba(100, 116, 139, 0.04); border-radius: 6px; color: var(--text-muted); font-size: 0.75rem;">
-              -
-            </td>
-          `;
-        }
-        const winRate = (cell.wins / cell.count) * 100;
-        const isPositive = cell.profit >= 0;
-        const bgStyle = isPositive
-          ? 'background: rgba(5, 150, 105, 0.12); border: 1px solid rgba(5, 150, 105, 0.3);'
-          : 'background: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);';
-        const textColor = isPositive ? '#047857' : '#be123c';
-        const sign = isPositive ? '+' : '';
-
-        return `
-          <td style="padding: 10px 6px; ${bgStyle} border-radius: 6px; transition: transform 0.2s ease;">
-            <div style="font-size: 0.85rem; font-weight: 800; color: ${textColor};">${sign}${formatCurrency(cell.profit)}</div>
-            <div style="font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; margin-top: 2px;">
-              ${winRate.toFixed(0)}% WR <span style="opacity: 0.7;">(${cell.count})</span>
-            </div>
-          </td>
-        `;
-      }).join('');
-
-      return `
-        <tr>
-          <td style="text-align: left; font-weight: 700; font-size: 0.8rem; padding: 10px; color: var(--text-primary);">${eDay}</td>
-          ${cellsHtml}
-        </tr>
-      `;
-    }).join('');
-  }
+  // The theo luat quy + lich: moi lenh; duong von, chi so, lich su lenh: theo khoang dang loc (forex_account.js)
+  renderAccountView(currentAccountTrades, filteredTrades);
 }
 
 function calculateKPIs(initialCapital, trades) {
@@ -688,7 +524,7 @@ function calculateKPIs(initialCapital, trades) {
   const avgDuration = totalTrades > 0 ? sumDuration / totalTrades : 0;
   
   // Calculate Peak-to-Trough Max Drawdown and Consecutive Streaks
-  const sortedTrades = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const sortedTrades = [...trades].sort((a, b) => String(a.close_time || a.date || '').localeCompare(String(b.close_time || b.date || '')));
   let peak = initialCapital;
   let maxDDAmount = 0;
   let maxDDPercent = 0;
@@ -852,9 +688,6 @@ function calculateKPIs(initialCapital, trades) {
   });
   const maxLossFromInitial = initialCapital - lowestEquity; // positive drop below initialCapital
   const maxLossFromInitialPct = (maxLossFromInitial / initialCapital) * 100;
-
-  // Calculate Max Drawdown Duration (Time Balance stays below Initial Capital)
-  const maxDDurationText = calculateMaxDrawdownDuration(initialCapital, trades);
   
   return {
     initialCapital,
@@ -870,7 +703,6 @@ function calculateKPIs(initialCapital, trades) {
     expectancy,
     profitFactor,
     avgDuration,
-    maxDDurationText,
     maxDDAmount,
     maxDDPercent,
     maxWinsStreak,
@@ -893,624 +725,6 @@ function calculateKPIs(initialCapital, trades) {
     maxLossFromInitial,
     maxLossFromInitialPct
   };
-}
-
-// Calculate max drawdown duration
-function calculateMaxDrawdownDuration(initialCapital, trades) {
-  const sortedTrades = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date));
-  
-  let balance = initialCapital;
-  let drawdownStart = null;
-  let maxDurationDays = 0;
-  
-  sortedTrades.forEach(t => {
-    const prevBalance = balance;
-    balance += t.amount;
-    
-    // We parse the trade date. E.g. '2026-06-01'
-    const tDate = new Date(t.date);
-    
-    if (balance < initialCapital && prevBalance >= initialCapital) {
-      // Drawdown starts
-      drawdownStart = tDate;
-    } else if (balance >= initialCapital && prevBalance < initialCapital && drawdownStart) {
-      // Drawdown ends
-      const durationMs = tDate - drawdownStart;
-      const durationDays = durationMs / (1000 * 60 * 60 * 24);
-      if (durationDays > maxDurationDays) {
-        maxDurationDays = durationDays;
-      }
-      drawdownStart = null;
-    }
-  });
-  
-  // If currently still in drawdown at the end of the history
-  if (drawdownStart) {
-    const durationMs = SYSTEM_DATE - drawdownStart;
-    const durationDays = durationMs / (1000 * 60 * 60 * 24);
-    if (durationDays > maxDurationDays) {
-      maxDurationDays = durationDays;
-    }
-  }
-  
-  if (maxDurationDays === 0) return '0 days';
-  return `${Math.round(maxDurationDays)} days`;
-}
-
-// Format duration helper
-function formatDuration(seconds) {
-  if (!seconds || isNaN(seconds) || seconds <= 0) return 'N/A';
-  const mins = Math.round(seconds / 60);
-  if (mins < 60) return `${mins} mins`;
-  const hours = mins / 60;
-  if (hours < 24) return `${hours.toFixed(1)} hrs`;
-  const days = hours / 24;
-  return `${days.toFixed(1)} days`;
-}
-
-function updateKPIDom(stats) {
-  document.getElementById('kpi-initial-capital').innerText = formatCurrency(stats.initialCapital);
-  document.getElementById('kpi-balance').innerText = formatCurrency(stats.balance);
-  
-  // Profit
-  const profitEl = document.getElementById('kpi-profit');
-  profitEl.innerText = (stats.profit >= 0 ? '+' : '') + formatCurrency(stats.profit);
-  profitEl.className = 'kpi-value ' + (stats.profit >= 0 ? 'positive' : 'negative');
-  
-  document.getElementById('kpi-total-trades').innerText = stats.totalTrades;
-  document.getElementById('kpi-wins').innerText = stats.wins;
-  document.getElementById('kpi-losses').innerText = stats.losses;
-  document.getElementById('kpi-winrate').innerText = stats.winrate.toFixed(0) + '%';
-  document.getElementById('kpi-rr').innerText = '1:' + stats.avgRR.toFixed(1);
-  
-  // Average Win
-  const avgWinEl = document.getElementById('kpi-avg-win');
-  avgWinEl.innerText = '+' + formatCurrency(stats.avgWin);
-  
-  // Average Loss
-  const avgLossEl = document.getElementById('kpi-avg-loss');
-  avgLossEl.innerText = (stats.avgLoss > 0 ? '-' : '') + formatCurrency(stats.avgLoss);
-  
-  // Expectancy
-  const expEl = document.getElementById('kpi-expectancy');
-  expEl.innerText = (stats.expectancy >= 0 ? '+' : '') + formatCurrency(stats.expectancy);
-  expEl.className = 'kpi-value ' + (stats.expectancy >= 0 ? 'positive' : 'negative');
-  
-  // Profit factor
-  const pfEl = document.getElementById('kpi-profit-factor');
-  if (stats.profitFactor === Infinity) {
-    pfEl.innerText = '∞';
-  } else if (stats.profitFactor === 0 && stats.totalTrades === 0) {
-    pfEl.innerText = 'N/A';
-  } else {
-    pfEl.innerText = stats.profitFactor.toFixed(2);
-  }
-
-  // 13. Average Hold Time
-  document.getElementById('kpi-avg-hold').innerText = formatDuration(stats.avgDuration);
-
-  // 14. Max Drawdown Duration
-  document.getElementById('kpi-max-dd-duration').innerText = stats.maxDDurationText;
-
-  // 15. Max Drawdown ($ / %)
-  document.getElementById('kpi-max-dd-amount').innerText = `${formatCurrency(stats.maxDDAmount)} (${stats.maxDDPercent.toFixed(1)}%)`;
-
-  // 16. Max Consecutive Wins
-  document.getElementById('kpi-max-consec-wins').innerText = stats.maxWinsStreak;
-
-  // 17. Max Consecutive Losses
-  document.getElementById('kpi-max-consec-losses').innerText = stats.maxLossesStreak;
-
-  // 18. Recovery Factor
-  document.getElementById('kpi-recovery-factor').innerText = stats.totalTrades > 0 && stats.maxDDAmount > 0 
-    ? stats.recoveryFactor.toFixed(2) 
-    : 'N/A';
-
-  // 19. Kelly Criterion
-  document.getElementById('kpi-kelly').innerText = stats.totalTrades > 0 
-    ? (stats.kellyPercent >= 0 ? '+' : '') + stats.kellyPercent.toFixed(1) + '%' 
-    : 'N/A';
-
-  // 20. Sharpe Ratio
-  document.getElementById('kpi-sharpe').innerText = stats.totalTrades > 1 && stats.sharpeRatio > 0 
-    ? stats.sharpeRatio.toFixed(2) 
-    : 'N/A';
-
-  // 20b. SQN (System Quality Number)
-  const sqnEl = document.getElementById('kpi-sqn');
-  if (sqnEl) {
-    sqnEl.innerText = stats.sqnText || 'N/A';
-  }
-
-  // 21. Long / Short Win Rate
-  document.getElementById('kpi-long-short-wr').innerText = `${stats.longWinRate.toFixed(0)}% / ${stats.shortWinRate.toFixed(0)}%`;
-
-  // 22. Win / Loss Hold Ratio
-  document.getElementById('kpi-hold-ratio').innerText = stats.holdRatio > 0 
-    ? stats.holdRatio.toFixed(2) + 'x' 
-    : 'N/A';
-
-  // 23. Profit Concentration
-  document.getElementById('kpi-concentration').innerText = stats.profit > 0 
-    ? stats.concentration.toFixed(1) + '%' 
-    : '0.0%';
-
-  // Update Risk KPIs
-  const initialCapital = stats.initialCapital || 10000;
-  
-  // Update Return Card (KPI 1)
-  const profitVal = stats.profit || 0;
-  const returnPct = initialCapital > 0 ? (profitVal / initialCapital) * 100 : 0;
-  
-  const returnProfitEl = document.getElementById('risk-monthly-profit');
-  if (returnProfitEl) {
-    returnProfitEl.innerText = (profitVal >= 0 ? '+' : '') + formatCurrency(profitVal);
-    returnProfitEl.className = 'kpi-value ' + (profitVal >= 0 ? 'positive' : 'negative');
-  }
-  
-  const returnPercentEl = document.getElementById('risk-monthly-percent');
-  if (returnPercentEl) {
-    let labelSuffix = ' MoM';
-    if (!dateRangeStart && !dateRangeEnd) {
-      labelSuffix = ' Initial';
-    }
-    returnPercentEl.innerText = (profitVal >= 0 ? '+' : '') + returnPct.toFixed(1) + '%' + labelSuffix;
-    returnPercentEl.className = 'kpi-badge ' + (profitVal >= 0 ? 'positive' : 'negative');
-  }
-  
-  // 5% target is represented in the middle (50% width), meaning 10% profit fills the bar (100% width)
-  const scaleMax = initialCapital * 0.10; 
-  const targetRatio = scaleMax > 0 ? (Math.max(0, profitVal) / scaleMax) * 100 : 0;
-  const targetWidth = Math.min(targetRatio, 100);
-  
-  const returnBarEl = document.getElementById('risk-monthly-bar');
-  if (returnBarEl) {
-    returnBarEl.style.width = targetWidth + '%';
-    returnBarEl.style.backgroundColor = '#059669'; // Green for profit progress
-  }
-  
-  const returnRangeLabelEl = document.getElementById('risk-monthly-range-label');
-  if (returnRangeLabelEl) {
-    if (!dateRangeStart && !dateRangeEnd) {
-      returnRangeLabelEl.innerText = 'All Time';
-    } else {
-      const fmtShort = (d) => d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '...';
-      if (!dateRangeStart) {
-        returnRangeLabelEl.innerText = `Until ${fmtShort(dateRangeEnd)}`;
-      } else if (!dateRangeEnd) {
-        returnRangeLabelEl.innerText = `From ${fmtShort(dateRangeStart)}`;
-      } else {
-        returnRangeLabelEl.innerText = `${fmtShort(dateRangeStart)} - ${fmtShort(dateRangeEnd)}`;
-      }
-    }
-  }
-  
-  // 1. Max Daily Loss (3% limit)
-  const displayDailyLoss = Math.abs(stats.maxDailyLoss || 0);
-  const dailyLossPct = initialCapital > 0 ? (displayDailyLoss / initialCapital) * 100 : 0;
-  const dailyLossLimit = initialCapital * 0.03;
-  const dailyLossLimitPct = dailyLossLimit > 0 ? (displayDailyLoss / dailyLossLimit) * 100 : 0;
-  const dailyLossWidth = Math.min(dailyLossLimitPct, 100);
-  
-  let dailyLossColor = '#059669'; // Green
-  if (dailyLossLimitPct >= 80) {
-    dailyLossColor = '#f87171'; // Red
-  } else if (dailyLossLimitPct >= 50) {
-    dailyLossColor = '#ff7a00'; // Orange
-  }
-  
-  const dailyLossValEl = document.getElementById('risk-daily-loss');
-  if (dailyLossValEl) dailyLossValEl.innerText = formatCurrency(displayDailyLoss);
-  const dailyLossPctEl = document.getElementById('risk-daily-loss-pct');
-  if (dailyLossPctEl) dailyLossPctEl.innerText = dailyLossPct.toFixed(1) + '%';
-  const dailyLossBarEl = document.getElementById('risk-daily-loss-bar');
-  if (dailyLossBarEl) {
-    dailyLossBarEl.style.width = dailyLossWidth + '%';
-    dailyLossBarEl.style.backgroundColor = dailyLossColor;
-  }
-  
-  // 2. Max Loss vs Initial (10% limit)
-  const maxLossFromInitial = stats.maxLossFromInitial || 0;
-  const maxLossFromInitialPct = stats.maxLossFromInitialPct || 0;
-  const initialDrawdownLimit = initialCapital * 0.10;
-  const initialDrawdownLimitPct = initialDrawdownLimit > 0 ? (maxLossFromInitial / initialDrawdownLimit) * 100 : 0;
-  const initialDrawdownWidth = Math.min(initialDrawdownLimitPct, 100);
-  
-  let initialDrawdownColor = '#059669'; // Green
-  if (initialDrawdownLimitPct >= 80) {
-    initialDrawdownColor = '#f87171'; // Red
-  } else if (initialDrawdownLimitPct >= 50) {
-    initialDrawdownColor = '#ff7a00'; // Orange
-  }
-  
-  const initDDValEl = document.getElementById('risk-initial-drawdown');
-  if (initDDValEl) initDDValEl.innerText = formatCurrency(maxLossFromInitial);
-  const initDDPctEl = document.getElementById('risk-initial-drawdown-pct');
-  if (initDDPctEl) initDDPctEl.innerText = maxLossFromInitialPct.toFixed(1) + '%';
-  const initDDBarEl = document.getElementById('risk-initial-drawdown-bar');
-  if (initDDBarEl) {
-    initDDBarEl.style.width = initialDrawdownWidth + '%';
-    initDDBarEl.style.backgroundColor = initialDrawdownColor;
-  }
-  
-  // 3. Max Drawdown Peak (10% limit)
-  const maxDDAmount = stats.maxDDAmount || 0;
-  const maxDDPercent = stats.maxDDPercent || 0;
-  const peakDrawdownLimitPct = (maxDDPercent / 10.0) * 100;
-  const peakDrawdownWidth = Math.min(peakDrawdownLimitPct, 100);
-  
-  let peakDrawdownColor = '#059669'; // Green
-  if (peakDrawdownLimitPct >= 80) {
-    peakDrawdownColor = '#f87171'; // Red
-  } else if (peakDrawdownLimitPct >= 50) {
-    peakDrawdownColor = '#ff7a00'; // Orange
-  }
-  
-  const peakDDValEl = document.getElementById('risk-peak-drawdown');
-  if (peakDDValEl) peakDDValEl.innerText = formatCurrency(maxDDAmount);
-  const peakDDPctEl = document.getElementById('risk-peak-drawdown-pct');
-  if (peakDDPctEl) peakDDPctEl.innerText = maxDDPercent.toFixed(1) + '%';
-  const peakDDBarEl = document.getElementById('risk-peak-drawdown-bar');
-  if (peakDDBarEl) {
-    peakDDBarEl.style.width = peakDrawdownWidth + '%';
-    peakDDBarEl.style.backgroundColor = peakDrawdownColor;
-  }
-}
-
-// --- Capital Growth / Drawdown Chart (Chart.js) ---
-function renderCapitalChart(trades) {
-  const ctx = document.getElementById('equityChart').getContext('2d');
-  
-  if (chartInstance) {
-    chartInstance.destroy();
-  }
-  
-  const initialCapital = ACCOUNTS_CONFIG[currentAccountId].capital;
-  const sortedTrades = [...trades].sort((a, b) => new Date(a.date) - new Date(b.date));
-  
-  const equityData = [initialCapital];
-  const labels = ['Start'];
-  
-  let currentEquity = initialCapital;
-  sortedTrades.forEach((trade, index) => {
-    currentEquity += trade.amount;
-    equityData.push(currentEquity);
-    
-    let dateStr = '';
-    if (trade.date) {
-      const d = new Date(trade.date);
-      if (!isNaN(d.getTime())) {
-        dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      } else {
-        dateStr = trade.date;
-      }
-    } else {
-      dateStr = `Trade ${index + 1}`;
-    }
-    labels.push(dateStr);
-  });
-
-  // Shadow glow plugin for the Equity Curve line
-  const shadowPlugin = {
-    id: 'shadowPlugin',
-    beforeDatasetDraw: (chart) => {
-      const { ctx } = chart;
-      ctx.save();
-      ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 6;
-    },
-    afterDatasetDraw: (chart) => {
-      const { ctx } = chart;
-      ctx.restore();
-    }
-  };
-  
-  chartInstance = new Chart(ctx, {
-    type: 'line',
-    plugins: [shadowPlugin],
-    data: {
-      labels: labels,
-      datasets: [{
-        label: 'Equity ($)',
-        data: equityData,
-        borderColor: function(context) {
-          const chart = context.chart;
-          const {ctx, chartArea} = chart;
-          if (!chartArea) return '#059669';
-          
-          const zeroPixel = chart.scales.y.getPixelForValue(initialCapital);
-          const height = chartArea.bottom - chartArea.top;
-          const zeroPos = (zeroPixel - chartArea.top) / height;
-          
-          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          
-          if (zeroPos > 0 && zeroPos < 1) {
-            gradient.addColorStop(0, '#059669'); // Green above initialCapital
-            gradient.addColorStop(zeroPos, '#059669');
-            gradient.addColorStop(zeroPos, '#f87171');
-            gradient.addColorStop(1, '#f87171'); // Soft red below initialCapital
-          } else if (zeroPos <= 0) {
-            return '#f87171';
-          } else {
-            return '#059669';
-          }
-          return gradient;
-        },
-        borderWidth: 3,
-        fill: true,
-        tension: 0.35,
-        pointBackgroundColor: function(context) {
-          const val = context.raw;
-          return val >= initialCapital ? '#059669' : '#f87171';
-        },
-        pointBorderColor: 'rgba(255,255,255,0.9)',
-        pointBorderWidth: 1.5,
-        pointRadius: equityData.length > 25 ? 1 : 3,
-        pointHoverRadius: 6,
-        // Dynamic green above initial capital and red below initial capital
-        backgroundColor: function(context) {
-          const chart = context.chart;
-          const {ctx, chartArea} = chart;
-          if (!chartArea) return null;
-          
-          const zeroPixel = chart.scales.y.getPixelForValue(initialCapital);
-          const height = chartArea.bottom - chartArea.top;
-          const zeroPos = (zeroPixel - chartArea.top) / height;
-          
-          const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-          
-          if (zeroPos > 0 && zeroPos < 1) {
-            gradient.addColorStop(0, 'rgba(5, 150, 105, 0.18)'); // Green above initialCapital
-            gradient.addColorStop(zeroPos - 0.01, 'rgba(5, 150, 105, 0.01)');
-            gradient.addColorStop(zeroPos + 0.01, 'rgba(248, 113, 113, 0.01)');
-            gradient.addColorStop(1, 'rgba(248, 113, 113, 0.15)'); // Soft red below initialCapital
-          } else if (zeroPos <= 0) {
-            return 'rgba(248, 113, 113, 0.12)'; // Entirely below initialCapital
-          } else {
-            return 'rgba(5, 150, 105, 0.15)'; // Entirely above initialCapital
-          }
-          return gradient;
-        }
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: {
-          display: false
-        },
-        tooltip: {
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          titleColor: '#111827',
-          bodyColor: '#4b5563',
-          borderColor: 'rgba(0, 0, 0, 0.08)',
-          borderWidth: 1,
-          padding: 12,
-          displayColors: false,
-          callbacks: {
-            title: function(context) {
-              const idx = context[0].dataIndex;
-              if (idx === 0) return 'Account Inception';
-              const t = sortedTrades[idx - 1];
-              const dir = t.direction ? t.direction.toUpperCase() : 'BUY';
-              return `Trade #${t.id || idx} | ${t.symbol || ''} ${dir}`;
-            },
-            label: function(context) {
-              const idx = context.dataIndex;
-              const val = context.parsed.y;
-              let text = `Equity: ${formatCurrency(val)}`;
-              if (idx > 0) {
-                const t = sortedTrades[idx - 1];
-                const profit = t.amount;
-                text += `\nProfit: ${profit >= 0 ? '+' : ''}${formatCurrency(profit)}`;
-                if (t.date) text += `\nDate: ${t.date}`;
-                if (t.duration) text += `\nDuration: ${formatDuration(t.duration)}`;
-              }
-              return text.split('\n');
-            }
-          }
-        }
-      },
-      scales: {
-        x: {
-          grid: {
-            display: false
-          },
-          ticks: {
-            color: '#6b7280',
-            font: {
-              family: 'Inter',
-              size: 11
-            },
-            callback: function(value, index, ticks) {
-              const total = ticks.length;
-              if (index === 0 || index === total - 1) {
-                return this.getLabelForValue(value);
-              }
-              const step = Math.ceil(total / 10);
-              if (index < step / 2 || total - 1 - index < step / 2) {
-                return null;
-              }
-              if (index % step === 0) {
-                return this.getLabelForValue(value);
-              }
-              return null;
-            }
-          }
-        },
-        y: {
-          suggestedMin: initialCapital - (initialCapital * 0.02),
-          suggestedMax: initialCapital + (initialCapital * 0.02),
-          grid: {
-            // Draw a faint gray dashed threshold line to clearly demarcate the initial capital
-            color: function(context) {
-              return Math.abs(context.tick.value - initialCapital) < 0.1 ? 'rgba(15, 23, 42, 0.12)' : 'rgba(0, 0, 0, 0.02)';
-            },
-            lineWidth: function(context) {
-              return Math.abs(context.tick.value - initialCapital) < 0.1 ? 1.5 : 1;
-            },
-            borderDash: function(context) {
-              return Math.abs(context.tick.value - initialCapital) < 0.1 ? [5, 5] : [];
-            },
-            borderColor: 'rgba(0, 0, 0, 0.04)'
-          },
-          ticks: {
-            color: '#6b7280',
-            font: {
-              family: 'Inter',
-              size: 11
-            },
-            callback: function(value) {
-              return formatCurrency(value);
-            }
-          }
-        }
-      }
-    }
-  });
-}
-
-// --- Trading Calendar Generator ---
-function renderCalendar(trades) {
-  const container = document.getElementById('calendar-days-container');
-  container.innerHTML = '';
-  
-  const targetYear = activeCalendarDate.getFullYear();
-  const targetMonth = activeCalendarDate.getMonth();
-  
-  const monthSelect = document.getElementById('calendar-month-select');
-  const yearSelect = document.getElementById('calendar-year-select');
-  if (monthSelect) monthSelect.value = targetMonth;
-  if (yearSelect) yearSelect.value = targetYear;
-  
-  const firstDay = new Date(targetYear, targetMonth, 1);
-  let startDayOfWeek = firstDay.getDay(); 
-  startDayOfWeek = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1; // Map Sunday to 6, Monday to 0
-  
-  const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
-  const daysInPrevMonth = new Date(targetYear, targetMonth, 0).getDate();
-  
-  let monthNetProfit = 0;
-  const uniqueTradingDays = new Set();
-  
-  // Previous month padding cells
-  for (let i = startDayOfWeek - 1; i >= 0; i--) {
-    const prevDayNum = daysInPrevMonth - i;
-    const prevDateStr = `${targetMonth === 0 ? targetYear - 1 : targetYear}-${String(targetMonth === 0 ? 12 : targetMonth).padStart(2, '0')}-${String(prevDayNum).padStart(2, '0')}`;
-    const cell = createDayCell(prevDayNum, prevDateStr, true, trades);
-    container.appendChild(cell);
-  }
-  
-  // Current month active cells
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateStr = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    
-    const dayTrades = trades.filter(t => t.date === dateStr);
-    if (dayTrades.length > 0) {
-      const net = dayTrades.reduce((sum, t) => sum + t.amount, 0);
-      monthNetProfit += net;
-      uniqueTradingDays.add(dateStr);
-    }
-    
-    const isToday = (targetYear === SYSTEM_DATE.getFullYear() && targetMonth === SYSTEM_DATE.getMonth() && day === SYSTEM_DATE.getDate());
-    
-    const cell = createDayCell(day, dateStr, false, trades, isToday);
-    container.appendChild(cell);
-  }
-  
-  // Next month padding cells
-  const totalCells = startDayOfWeek + daysInMonth;
-  const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
-  
-  for (let day = 1; day <= remainingCells; day++) {
-    const nextDateStr = `${targetMonth === 11 ? targetYear + 1 : targetYear}-${String(targetMonth === 11 ? 1 : targetMonth + 2).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const cell = createDayCell(day, nextDateStr, true, trades);
-    container.appendChild(cell);
-  }
-  
-  // Update Calendar Header stats
-  const statProfitEl = document.getElementById('cal-stat-profit');
-  if (statProfitEl) {
-    statProfitEl.innerText = (monthNetProfit >= 0 ? '+' : '') + formatCurrency(monthNetProfit);
-  }
-  
-  const statProfitParent = document.getElementById('cal-stat-profit-container');
-  if (statProfitParent) {
-    if (monthNetProfit >= 0) {
-      statProfitParent.className = 'calendar-stat-badge profit-positive';
-    } else {
-      statProfitParent.className = 'calendar-stat-badge profit-negative';
-    }
-  }
-  
-  const statDaysEl = document.getElementById('cal-stat-days');
-  if (statDaysEl) {
-    statDaysEl.innerText = uniqueTradingDays.size;
-  }
-}
-
-function createDayCell(dayNum, dateStr, isOtherMonth, allTrades, isToday = false) {
-  const cell = document.createElement('div');
-  cell.className = 'calendar-day-cell';
-  if (isOtherMonth) cell.classList.add('other-month');
-  if (isToday) cell.classList.add('today');
-  
-  const numSpan = document.createElement('span');
-  numSpan.className = 'calendar-day-number';
-  numSpan.innerText = dayNum;
-  cell.appendChild(numSpan);
-  
-  const dayTrades = allTrades.filter(t => t.date === dateStr);
-  
-  if (dayTrades.length > 0) {
-    const netProfit = dayTrades.reduce((sum, t) => sum + t.amount, 0);
-    
-    if (netProfit >= 0) {
-      cell.classList.add('has-profit');
-    } else {
-      cell.classList.add('has-loss');
-    }
-    
-    const dayData = document.createElement('div');
-    dayData.className = 'calendar-day-data';
-    
-    const profitSpan = document.createElement('span');
-    profitSpan.className = 'calendar-day-profit ' + (netProfit >= 0 ? 'positive' : 'negative');
-    profitSpan.innerText = (netProfit >= 0 ? '+' : '') + formatCurrency(netProfit);
-    
-    const countSpan = document.createElement('span');
-    countSpan.className = 'calendar-day-count';
-    countSpan.innerText = `Trades: ${dayTrades.length}`;
-    
-    dayData.appendChild(profitSpan);
-    dayData.appendChild(countSpan);
-    cell.appendChild(dayData);
-  }
-  
-  return cell;
-}
-
-function adjustCalendarMonth(offset) {
-  activeCalendarDate.setMonth(activeCalendarDate.getMonth() + offset);
-  renderApp();
-}
-
-function goToToday() {
-  activeCalendarDate = new Date(SYSTEM_DATE.getFullYear(), SYSTEM_DATE.getMonth(), 1);
-  renderApp();
-}
-
-function onCalendarSelectChange() {
-  const monthSelect = document.getElementById('calendar-month-select');
-  const yearSelect = document.getElementById('calendar-year-select');
-  if (monthSelect && yearSelect) {
-    const month = parseInt(monthSelect.value);
-    const year = parseInt(yearSelect.value);
-    activeCalendarDate = new Date(year, month, 1);
-    renderApp();
-  }
 }
 
 // --- Render Summary/Aggregate View ---
@@ -1557,62 +771,46 @@ async function renderSummaryView() {
     results.push({ accId, trades });
   }
   
-  results.forEach(({ accId, trades }) => {
+  let totalWins = 0;
+  const pct = (v, base) => base ? fmtSigned(v / base * 100, 1, '%') : '—';
+  tbody.innerHTML = results.map(({ accId, trades }) => {
     const config = ACCOUNTS_CONFIG[accId];
     const stats = calculateKPIs(config.capital, trades);
-    
     totalCapital += config.capital;
     totalBalance += stats.balance;
     totalProfit += stats.profit;
     totalTrades += stats.totalTrades;
-    
-    const row = document.createElement('tr');
-    row.style.borderBottom = '1px solid var(--border-glass)';
-    row.style.transition = 'var(--transition-fast)';
-    row.addEventListener('mouseenter', () => {
-      row.style.background = 'rgba(0, 0, 0, 0.01)';
-    });
-    row.addEventListener('mouseleave', () => {
-      row.style.background = 'transparent';
-    });
-    
-    const profitClass = stats.profit >= 0 ? 'positive' : 'negative';
-    const statusText = escapeHtml(`${config.stage || ''}${config.state ? ' · ' + config.state : ''}`);
-    const statusStyle = 'color: var(--success-text); background: var(--success-glow); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight:600;';
+    totalWins += stats.wins;
+    return `<tr class="sum-row" data-account="${escapeHtml(accId)}" onclick="switchAccount(this.dataset.account)" title="Xem tài khoản">
+      <td><b>${escapeHtml(config.name)}</b> <span class="acc-muted">#${escapeHtml(config.login)}</span></td>
+      <td class="num">${fmtUsd(config.capital)}</td>
+      <td class="num">${fmtUsd(stats.balance)}</td>
+      <td class="num acc-strong ${signCls(stats.profit)}">${fmtUsd(stats.profit, true)}</td>
+      <td class="num ${signCls(stats.profit)}">${pct(stats.profit, config.capital)}</td>
+      <td class="num">${stats.totalTrades ? fmtNum(stats.winrate, 0) + '%' : '—'} <span class="acc-muted">(${stats.wins}/${stats.totalTrades})</span></td>
+      <td class="num">${fmtNum(stats.totalTrades)}</td>
+    </tr>`;
+  }).join('');
 
-    row.innerHTML = `
-      <td style="padding: 14px 20px; font-weight:600; color: var(--text-primary); cursor:pointer;" data-account="${escapeHtml(accId)}" onclick="switchAccount(this.dataset.account)">
-        ${escapeHtml(config.name)} <span style="font-weight:500; color:var(--text-muted);">#${escapeHtml(config.login)}</span>
-        <span style="font-size:0.75rem; color:var(--text-muted); display:block; font-weight:normal;">Bấm để xem chi tiết</span>
-      </td>
-      <td style="padding: 14px 20px; color: var(--text-secondary);">${formatCurrency(config.capital)}</td>
-      <td style="padding: 14px 20px; font-weight:600;">${formatCurrency(stats.balance)}</td>
-      <td style="padding: 14px 20px;" class="kpi-value ${profitClass}">${stats.profit >= 0 ? '+' : ''}${formatCurrency(stats.profit)}</td>
-      <td style="padding: 14px 20px; color: var(--text-secondary);">${stats.winrate.toFixed(0)}% (${stats.wins}/${stats.totalTrades})</td>
-      <td style="padding: 14px 20px;"><span style="${statusStyle}">${statusText}</span></td>
-    `;
-    
-    tbody.appendChild(row);
-  });
-  
-  document.getElementById('sum-initial-capital').innerText = formatCurrency(totalCapital);
-  document.getElementById('sum-balance').innerText = formatCurrency(totalBalance);
-  
-  const profitEl = document.getElementById('sum-profit');
-  profitEl.innerText = (totalProfit >= 0 ? '+' : '') + formatCurrency(totalProfit);
-  profitEl.className = 'kpi-value ' + (totalProfit >= 0 ? 'positive' : 'negative');
-  
-  document.getElementById('sum-total-trades').innerText = totalTrades;
+  const set = (id, text, cls) => { const el = document.getElementById(id); el.textContent = text; if (cls !== undefined) el.className = cls; };
+  set('sum-initial-capital', fmtUsd(totalCapital));
+  set('sum-initial-sub', `${results.length} tài khoản thật`);
+  set('sum-balance', fmtUsd(totalBalance));
+  set('sum-balance-sub', `${pct(totalBalance - totalCapital, totalCapital)} so với vốn`, `stk-sub ${signCls(totalBalance - totalCapital)}`);
+  set('sum-profit', fmtUsd(totalProfit, true), `kpi-value ${signCls(totalProfit)}`);
+  set('sum-profit-sub', totalTrades ? `Kỳ vọng ${fmtUsd(totalProfit / totalTrades, true)} / lệnh` : 'Chưa có lệnh');
+  set('sum-total-trades', fmtNum(totalTrades));
+  set('sum-trades-sub', totalTrades ? `Thắng ${totalWins}/${totalTrades} · ${fmtNum(totalWins / totalTrades * 100, 0)}%` : '');
 }
 
 // --- Helpers ---
-function formatCurrency(value) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(value);
+// Đường dẫn trên thanh tiêu đề: các cấp trên màu nhạt, cấp cuối đậm
+function setBreadcrumb(path) {
+  const parts = String(path).split(' / ');
+  const html = parts.map((p, i) => i === parts.length - 1
+    ? `<span class="crumb-current">${escapeHtml(p)}</span>`
+    : `<span>${escapeHtml(p)}</span><span class="crumb-sep">/</span>`).join('');
+  document.getElementById('current-breadcrumb-path').innerHTML = html;
 }
 
 function showToast(message, type = 'success') {
@@ -1622,14 +820,7 @@ function showToast(message, type = 'success') {
   
   msg.innerText = message;
   toast.className = `toast show ${type}`;
-  
-  if (type === 'success') {
-    icon.innerHTML = '✅';
-  } else if (type === 'error') {
-    icon.innerHTML = '❌';
-  } else {
-    icon.innerHTML = 'ℹ️';
-  }
+  icon.className = 'toast-dot';
   
   setTimeout(() => {
     toast.classList.remove('show');
@@ -1638,27 +829,24 @@ function showToast(message, type = 'success') {
 
 // --- Cap nhat du lieu bang token (FTMO / The5ers) ---
 
+// Huong dan lay token: 2 san cung khuon 3 buoc, ngan gon
 const TOKEN_GUIDES = {
   FTMO: {
     title: 'Cập nhật dữ liệu FTMO',
-    label: 'Token FTMO (Bearer eyJ... hoặc cả đoạn cURL):',
-    note: 'Token FTMO chỉ sống khoảng 5 phút: copy xong thì dán và bấm Cập nhật ngay. Một token cập nhật được TẤT CẢ tài khoản FTMO, kể cả tài khoản mới mua.',
+    label: 'Token FTMO',
     steps: [
-      'Mở <b>trader.ftmo.com</b>, đăng nhập, vào trang <b>Account MetriX</b> của một tài khoản bất kỳ.',
-      'Nhấn <b>F12</b> → chọn tab <b>Network</b> (Mạng) → gõ <b>gw2</b> vào ô Filter → nhấn <b>F5</b> để tải lại trang.',
-      'Bấm vào một dòng trong danh sách (ví dụ <b>overview</b>) → tab <b>Headers</b> → mục <b>Request Headers</b> → copy giá trị <b>authorization</b> (Bearer eyJ...). Hoặc chuột phải vào dòng đó → <b>Copy</b> → <b>Copy as cURL (bash)</b>.',
-      'Dán vào ô dưới đây rồi bấm <b>Cập nhật</b>.'
+      'Đăng nhập <b>trader.ftmo.com</b>, mở <b>Account MetriX</b>.',
+      'Nhấn <b>F12</b> → <b>Network</b> → lọc <b>gw2</b> → nhấn <b>F5</b>.',
+      'Bấm một dòng → <b>Headers</b> → copy <b>authorization</b>, dán vào ô dưới.'
     ]
   },
   The5ers: {
     title: 'Cập nhật dữ liệu The5ers',
-    label: 'Token The5ers (Bearer eyJ...):',
-    note: 'Một token cập nhật được TẤT CẢ tài khoản The5ers, kể cả tài khoản mới mua.',
+    label: 'Token The5ers',
     steps: [
-      'Mở trang <b>The5ers Hub</b> và đăng nhập.',
-      'Nhấn <b>F12</b> → tab <b>Network</b> → gõ <b>api.the5ers</b> vào ô Filter → nhấn <b>F5</b>.',
-      'Bấm vào một dòng → tab <b>Headers</b> → copy giá trị <b>authorization</b> (Bearer eyJ...).',
-      'Dán vào ô dưới đây rồi bấm <b>Cập nhật</b>.'
+      'Đăng nhập <b>hub.the5ers.com</b>.',
+      'Nhấn <b>F12</b> → <b>Network</b> → lọc <b>api.the5ers</b> → nhấn <b>F5</b>.',
+      'Bấm một dòng → <b>Headers</b> → copy <b>authorization</b>, dán vào ô dưới.'
     ]
   }
 };
@@ -1688,7 +876,6 @@ function selectSyncBroker(broker) {
   });
   document.getElementById('token-modal-title').textContent = guide.title;
   document.getElementById('token-field-label').textContent = guide.label;
-  document.getElementById('token-note').textContent = guide.note;
   document.getElementById('token-steps').innerHTML = guide.steps.map(step => `<li>${step}</li>`).join('');
 
   const field = document.getElementById('the5ers-token-field');
@@ -1732,7 +919,7 @@ async function handleTokenSubmit(event) {
   }
 
   document.getElementById('token-input-form').style.display = 'none';
-  document.getElementById('token-loading').style.display = 'block';
+  document.getElementById('token-loading').style.display = 'flex';
   document.getElementById('token-loading-text').textContent =
     `Đang tải danh sách tài khoản và lệnh từ ${broker}...`;
 
@@ -1762,7 +949,9 @@ async function handleTokenSubmit(event) {
                   FOREX_ACCOUNTS.find(a => a.broker === broker);
     const nextId = !hadBroker && first ? first.id
                  : (isForexAccount(currentAccountId) ? currentAccountId : (FOREX_ACCOUNTS[0] || {}).id);
-    if (nextId) switchAccount(nextId, null, { silent: true });
+    if (broker === 'FTMO') faWatchUpdate();   // forex_analysis.js: theo doi viec tai lenh moi cho tab Phan tich
+    if (activeView === 'forex-analysis') loadForexAnalysis(true);   // dang o tab Phan tich: o lai, tai lai so lieu
+    else if (nextId) switchAccount(nextId, null, { silent: true });
 
     const accounts = result.accounts || [];
     const failed = accounts.filter(a => a.error);

@@ -85,8 +85,39 @@ def service(key, name, pair, tf, kw, U):
     market_ok = bool(vu_[i] == 0 or (not np.isnan(vs_[i]) and vs_[i] <= kw['window']))
     held = set(O.t)
     sells = sorted(t for t in held if DN[i, tf.TK.index(t)])
-    free = kw['N'] - len(held) + len(sells)
     liq_min = 0.2 if tf.freq == 'D' else 1.0
+
+    # Trạng thái từng mã ở nến cuối: để tính danh mục thật (mã anh tự mua) và gợi ý mua
+    quotes = {}
+    for t in U:
+        j = tf.TK.index(t)
+        df = tf.data[t]
+        c = df.Close.values
+        ef, ws = cm.ema(c, fast)[-1], cm.wma(c, slow)[-1]
+        quotes[t] = dict(price=num(c[-1], 2), date=day(df.index[-1]), gap=num((ef / ws - 1) * 100, 2),
+                         up=bool(UP[i, j]), down=bool(DN[i, j]))
+    # Mọi mã vừa cắt lên, đủ thanh khoản, mạnh nhất (gần đỉnh nhất) lên trước; chưa trừ mã đang giữ
+    fresh = [tf.TK[j] for j in np.where(UP[i])[0] if tf.TK[j] in U and tf.liq[i, j] >= liq_min]
+    fresh.sort(key=lambda t: tf.dist[i, tf.TK.index(t)])
+    ideas = [dict(ticker=t, price=quotes[t]['price'], ema_vs_wma_pct=quotes[t]['gap'],
+                  liq_ty=num(tf.liq[i, tf.TK.index(t)], 2), dist_high_pct=num((tf.dist[i, tf.TK.index(t)] - 1) * 100, 2))
+             for t in fresh]
+
+    # Số liệu backtest (cùng hàm summary của quant-trading)
+    S = T_.summary(tf, E, T, X)
+    C = T[T.exit.notna()]
+    yearly = {}
+    for y in sorted(set(E.index.year)):
+        prev = E[E.index.year < y]
+        base = prev.iloc[-1] if len(prev) else E.iloc[0]
+        yearly[str(y)] = num((E[E.index.year == y].iloc[-1] / base - 1) * 100, 2)
+    stats = dict(
+        cagr_pct=num(S['CAGR'], 2), mdd_pct=num(S['MDD'], 2), trades=int(len(C)), trades_per_year=num(S['Lệnh_năm'], 1),
+        win_pct=num(S['Thắng'], 1), rr=num(S['RR'], 2), avg_trade_pct=num(S['TB_lệnh'], 2),
+        avg_win_pct=num(C.ret[C.ret > 0].mean() * 100, 2), avg_loss_pct=num(C.ret[C.ret <= 0].mean() * 100, 2),
+        median_hold_days=num(S['Phiên_giữ_TV'], 0), exposure_pct=num(S['Vốn_trong_CP'], 1), yearly=yearly,
+    )
+    free = kw['N'] - len(held) + len(sells)
     cand = [tf.TK[j] for j in np.where(UP[i])[0]
             if tf.TK[j] in U and tf.TK[j] not in held and tf.liq[i, j] >= liq_min]
     cand.sort(key=lambda t: tf.dist[i, tf.TK.index(t)])
@@ -122,8 +153,29 @@ def service(key, name, pair, tf, kw, U):
         signals=dict(market_ok=market_ok, free_slots=int(free), sells=sells,
                      near=[p['ticker'] for p in positions if p['action'] == 'near'],
                      buys=buys, candidates=candidates),
+        market_ok=market_ok, ideas=ideas, quotes=quotes, stats=stats,
         recent_closed=recent,
         equity_curve=[[day(d), num(v)] for d, v in Ew.items()],
+    )
+
+
+def vnindex(D):
+    """VNINDEX quy về 1 (tỷ) ở ngày bắt đầu mô phỏng, lấy mẫu theo tuần, để so với 2 hệ."""
+    v = D.vni[D.vni.index >= T_.P0]
+    v = v / v.iloc[0]
+    vw = v.groupby(v.index - T_.pd.to_timedelta(v.index.weekday, unit='D')).last()
+    yrs = (v.index[-1] - v.index[0]).days / 365.25
+    yearly = {}
+    for y in sorted(set(v.index.year)):
+        prev = v[v.index.year < y]
+        base = prev.iloc[-1] if len(prev) else v.iloc[0]
+        yearly[str(y)] = num((v[v.index.year == y].iloc[-1] / base - 1) * 100, 2)
+    before = v[v.index < f'{v.index[-1].year}-01-01']
+    return dict(
+        curve=[[day(d), num(x)] for d, x in vw.items()],
+        stats=dict(cagr_pct=num((v.iloc[-1] ** (1 / yrs) - 1) * 100, 2), mdd_pct=num(cm.mdd(v.values) * 100, 2),
+                   end=num(v.iloc[-1]), from_peak_pct=num((v.iloc[-1] / v.max() - 1) * 100, 2),
+                   ytd_pct=num((v.iloc[-1] / before.iloc[-1] - 1) * 100, 2) if len(before) else None, yearly=yearly),
     )
 
 
@@ -134,6 +186,8 @@ def main():
     U = [t for t in G['Chứng khoán'] + G['Ngân hàng']
          if t not in {'VCB', 'BID', 'CTG'} and t in D.data and t in W.data]
     out = dict(
+        costs=dict(buy=T_.BUY_COST, sell=T_.SELL_COST),
+        vnindex=vnindex(D),
         market=market_state(D, W),
         universe=sorted(U),
         portfolio_start=day(T_.P0),

@@ -215,6 +215,18 @@ def step_number(initials: str, name: str):
     return int(m.group(1)) if m else 1
 
 
+def rules_for(acc: dict):
+    """Luat High Stakes (% von ban dau): vong 1 muc tieu 8%, vong 2 5%, funded khong co muc tieu;
+    lo ngay 5%, lo toi da 10%. Chuong trinh khac: chua biet luat."""
+    if program_family(acc.get('program_name') or '') != 'High Stakes':
+        return None
+    if (acc.get('type') or '').lower() == 'funded' or (acc.get('initials') or '').upper().startswith('F'):
+        target = None
+    else:
+        target = 8 if step_number(acc.get('initials'), acc.get('program_name')) == 1 else 5
+    return {'target': target, 'daily': 5, 'max': 10}
+
+
 def classify(acc: dict) -> dict:
     """Xep tai khoan vao nhom live / challenge / ended va dat nhan vong thi."""
     typ = (acc.get('type') or '').lower()
@@ -338,6 +350,7 @@ def list_accounts(db_file=DB_THE5ERS) -> list[dict]:
             'state': info['state'],
             'paused': bool(info.get('paused')),
             'program': r['program_name'],
+            'rules': rules_for(r),
             'end_at': r['created_at'],
             'last_sync': r['last_sync'],
             'trades_count': r['trades_count'] or 0,
@@ -361,6 +374,10 @@ def get_trades(ts_account, db_file=DB_THE5ERS) -> list[dict]:
         'close_time': r['close_time'],
         'symbol': r['symbol'],
         'direction': r['type'] or 'BUY',
+        'volume': r['volume'],
+        'open_price': r['open_price'],
+        'close_price': r['close_price'],
+        'pips': r['pips'],
         'amount': r['net_profit'] or 0.0,
         'rr': r['rr'] if r['rr'] is not None else 2.0,
         'duration': r['duration'] or 0,

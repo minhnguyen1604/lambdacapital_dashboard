@@ -26,3 +26,11 @@ _legacy/
 *.har
 stocks_cache.json
 stocks_cache.tmp
+stocks_book.json
+stocks_book.tmp
+forex_r_cache.json
+forex_r_cache.tmp
+server.log
+server.err.log
+calendar_cache.json
+calendar_cache.tmp

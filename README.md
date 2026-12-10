@@ -14,28 +14,14 @@ A premium, highly interactive internal trading dashboard for **Lambda Capital**.
    - Supports switching between multiple proprietary trading accounts: **FTMO** (10k, 100k #1, #2, #3, #4) and **The5ers** (5k).
    - Dynamic view switching including **Chứng khoán** (mock view) and **Tổng hợp** (aggregated metrics and performance table across all active accounts).
 
-2. **12 Real-Time KPI Cards**:
-   - Vốn ban đầu (Initial Capital)
-   - Số dư tài khoản (Account Balance)
-   - Lợi nhuận (Net Profit)
-   - Số lệnh (Total Trades)
-   - Số lệnh thắng (Winning Trades)
-   - Số lệnh thua (Losing Trades)
-   - Winrate (%)
-   - R:R trung bình (Average Risk-to-Reward ratio)
-   - Lợi nhuận trung bình (Average Win Amount)
-   - Khoản lỗ trung bình (Average Loss Amount)
-   - Kỳ vọng (Expectancy per trade)
-   - Hệ số lợi nhuận (Profit Factor)
-
-3. **High-Fidelity Visualizations**:
-   - **Equity Line Chart**: Dynamic line chart mapping daily growth curves in the active month with custom glowing neon styling using **Chart.js**.
-   - **Trading Calendar**: A customized, dark-themed calendar grid modeled exactly on the platform's layout displaying daily net profits (green/red badges), trade counts, and highlighting the current day (June 9, 2026).
-
-4. **Add Trade Modal**:
-   - Clean glassmorphic overlay containing form inputs for adding new trades (Date, Symbol, Direction BUY/SELL, Profit/Loss amount, R:R ratio).
-   - Data persists across browser refreshes using `localStorage`.
-   - Option to reset back to seed default mock datasets.
+2. **Tab từng tài khoản** (`forex_account.js`):
+   - 4 thẻ theo luật quỹ (luôn tính trên mọi lệnh): Lãi / lỗ (tiến độ tới mục tiêu), Lỗ ngày (kèm "hôm nay còn
+     được lỗ"), Lỗ tổng so với vốn (kèm "còn được lỗ"), Sụt từ đỉnh. Thanh chuyển vàng khi tới 70% giới hạn, đỏ khi tới 90%.
+   - Luật quỹ nằm ở `RULES` / `rules_for` trong `ftmo_api.py` và `the5ers_api.py` (mục tiêu, lỗ ngày, lỗ tổng, % vốn ban đầu).
+     "Hôm nay" theo giờ server (UTC+2/+3), chỉ tính lệnh đã đóng.
+   - Đường vốn (đường kẻ vốn ban đầu, mục tiêu, mức lỗ tối đa), bảng chỉ số 3 nhóm (Kết quả, Rủi ro, Chất lượng hệ),
+     lịch giao dịch có cột tổng tuần (mở sẵn tháng có lệnh cuối, bấm ngày để lọc lịch sử lệnh), lịch sử lệnh.
+   - Đường vốn, chỉ số, lịch sử lệnh theo khoảng thời gian đang lọc.
 
 ---
 
@@ -44,10 +30,18 @@ A premium, highly interactive internal trading dashboard for **Lambda Capital**.
 ```text
 lambdacapital/
 ├── index.html     # Main markup containing widgets, modals and elements
-├── style.css      # Styling sheets (Glassmorphic variables, dark design grid layout)
-├── app.js         # Operations core (Calculations, chart configurations, calendar renders)
-├── stocks.js      # Tab Cổ phiếu: Tín hiệu / Danh mục
-├── stocks_api.py  # Cổ phiếu: lưu tạm kết quả, nút Cập nhật giá
+├── style.css      # Giao diện, theo quy chuẩn trong design/
+├── design/        # Quy chuẩn giao diện: ds.css (màu, chữ, khoảng cách, thành phần) + trang mẫu /design/
+├── app.js         # Menu, chuyển tab, nạp lệnh, lọc thời gian, tính chỉ số, Tổng quan, dán token
+├── forex_account.js  # Ngoại hối / từng tài khoản: thẻ luật quỹ, đường vốn, chỉ số, lịch, lịch sử lệnh
+├── forex_analysis.js # Ngoại hối / Phân tích tổng hợp (theo R: Thực tế / V1)
+├── forex_analysis.py # Chạy forex_r_engine.py, lưu kết quả vào forex_r_cache.json
+├── forex_r_engine.py # Tính R thực tế + V1 bằng code của pa-trading-optimization
+├── pa_sync.py        # Tải lệnh + nến FTMO mới về pa-trading khi dán token
+├── stocks.js      # Tab Cổ phiếu: Tín hiệu / Danh mục / Mô phỏng
+├── calendar.js    # Tab Lịch kinh tế: tin đỏ / vàng / ngày lễ USD, JPY tuần này
+├── calendar_api.py # Tải lịch từ Forex Factory (file công khai), lưu tạm calendar_cache.json
+├── stocks_api.py  # Cổ phiếu: lưu tạm kết quả, nút Cập nhật giá, danh mục thật
 ├── stocks_engine.py # Cổ phiếu: chạy code quant-trading, trả JSON
 ├── package.json   # Package manifest (includes server commands)
 └── README.md      # Project documentation
@@ -102,9 +96,29 @@ Hướng dẫn copy token hiện ngay trong hộp thoại.
 
 Trang **Overview** chỉ cộng gộp các tài khoản LIVE.
 
-## Cổ phiếu: Tín hiệu và Danh mục
+## Ngoại hối: Phân tích tổng hợp
 
-Hai tab trong mục **Cổ phiếu** lấy kết quả từ chính code của dự án `D:\quant-trading`
+Mục **Phân tích tổng hợp** (đầu nhóm Ngoại hối) phân tích chất lượng lệnh **theo R**, không dùng tiền.
+Số liệu lấy từ dự án `pa-trading-optimization` (đặt đường dẫn bằng biến môi trường `PA_TRADING_DIR`,
+mặc định `D:\pa-trading-optimization`): lệnh FTMO đã gộp trùng giữa các tài khoản, R tính theo SL ban đầu.
+
+Cả 2 chế độ xét cùng một tập lệnh: các cặp của v1 (XAUUSD, BTCUSD, USDJPY), có SL ban đầu và có nến M1.
+
+- **Thực tế:** R của lệnh tự quản lý.
+- **Theo V1:** cùng điểm vào + SL ban đầu, quản lý theo bộ quy tắc v1, mô phỏng trên nến M1.
+
+Chưa chọn khoảng thời gian thì mặc định tính từ 01/05/2026 (ngày bắt đầu có quy tắc). `forex_r_engine.py` chạy
+code của pa-trading trong tiến trình con; kết quả lưu ở `forex_r_cache.json` và chỉ tính lại khi dữ liệu bên đó đổi.
+
+**Tự cập nhật lệnh mới:** mỗi lần dán token FTMO (Cập nhật dữ liệu), dashboard chạy nền `pa_sync.py`: tìm tài khoản
+FTMO mới có lệnh (thêm vào `accounts.json` của pa-trading), tải lịch sử lệnh, SL ban đầu, gộp lệnh trùng, tải nến M1,
+rồi tính lại. Thanh trên cùng của tab hiện tiến độ. Token chỉ truyền qua biến môi trường, không ghi ra file.
+Token FTMO sống ~5 phút: hết hạn giữa chừng thì phần đã tải được giữ, lần dán token sau tải tiếp.
+Lệnh mới quá chưa đủ nến để V1 đóng lệnh thì hiện "+N lệnh chờ nến" và chưa đưa vào phân tích.
+
+## Cổ phiếu: Tín hiệu, Danh mục, Mô phỏng
+
+Ba tab trong mục **Cổ phiếu** lấy kết quả từ chính code của dự án `D:\quant-trading`
 (`analysis/research/tf_engine.py`, cùng logic với `current_positions.py`). Dashboard không chép code chiến lược:
 anh sửa chiến lược bên quant-trading thì dashboard tự dùng bản mới.
 
@@ -113,9 +127,17 @@ anh sửa chiến lược bên quant-trading thì dashboard tự dùng bản m�
 | Khung ngày | nến ngày | EMA20 cắt WMA50 | tối đa 12 mã, chia đều vốn, cắt lỗ 25%, chỉ mua mới khi VNINDEX tuần (EMA9/WMA45) cho phép |
 | Khung tuần | nến tuần | EMA9 cắt WMA45 | như trên |
 
-- **Tín hiệu**: trạng thái VNINDEX, mã cần BÁN / MUA ở phiên tới, mã sát tín hiệu bán, danh sách tín hiệu mua.
-- **Danh mục**: danh mục **mô phỏng** (1 tỷ từ 06/11/2017 chạy đúng theo hệ): tổng tài sản, cổ phiếu / tiền mặt,
-  lãi từ đầu năm, so với đỉnh, vị thế đang mở, đường tài sản, lệnh đã đóng gần đây.
+Mỗi hệ có **một danh mục thật riêng** (vốn, mã đang giữ, lệnh đã chốt), chọn hệ bằng nút Khung ngày / Khung tuần.
+
+- **Tín hiệu**: gợi ý mua theo giá thật mới nhất. Nhập vốn đầu tư; mỗi mã gợi ý có số cổ phiếu
+  (vốn chia 12, làm tròn lô 100, không quá tiền mặt còn). Bấm **Mua** mở hộp điền sẵn giá đóng cửa và số cổ phiếu,
+  anh sửa theo giá khớp thật rồi xác nhận: mã đó vào tab Danh mục. Mã trong danh mục cần bán thì hiện cảnh báo ở đây.
+- **Danh mục**: danh mục thật anh tự ghi: tổng tài sản, cổ phiếu / tiền mặt, lãi/lỗ đang mở và đã chốt.
+  Mỗi mã có hành động theo hệ (Giữ / Sát tín hiệu bán / BÁN / Chạm cắt lỗ 25%) và nút **Bán** (bán hết hoặc bớt),
+  sửa, xoá (khi ghi nhầm). Phí tính giống backtest: mua 0,15%, bán 0,25% (gồm thuế).
+  Dữ liệu lưu ở `stocks_book.json` cạnh `server.py` (không đưa lên git).
+- **Mô phỏng**: backtest 1 tỷ từ 06/11/2017 của cả 2 hệ, so với VNINDEX: lãi kép, sụt giảm tối đa, số lệnh,
+  tỉ lệ thắng, đường tài sản, lãi/lỗ từng năm, danh mục mô phỏng hiện tại và lệnh đã đóng gần đây.
 - Nút **Cập nhật giá** chạy `scripts/run_daily_update.py` của quant-trading (tải lại giá toàn sàn HOSE từ KBS/SSI,
   mất vài phút) và bổ sung các phiên mới vào `analysis/vnindex_daily.csv` (lấy từ SSI).
 - Lần tính đầu mất khoảng 10 giây; kết quả được lưu ở `stocks_cache.json` và chỉ tính lại khi file giá thay đổi.

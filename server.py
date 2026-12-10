@@ -12,6 +12,8 @@ import re
 import ftmo_api
 import the5ers_api
 import stocks_api
+import forex_analysis
+import calendar_api
 
 # Reconfigure stdout/stderr to support Vietnamese characters on Windows terminal
 if hasattr(sys.stdout, 'reconfigure'):
@@ -209,11 +211,27 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         elif parsed_url.path == '/api/accounts':
             self.handle_api_accounts()
             return
-        elif parsed_url.path in ('/api/stocks/signals', '/api/stocks/portfolio'):
+        elif parsed_url.path == '/api/forex/analysis/status':
+            self.send_json(forex_analysis.update_status())
+            return
+        elif parsed_url.path == '/api/forex/analysis':
+            try:
+                self.send_json(forex_analysis.build())
+            except forex_analysis.AnalysisError as e:
+                self.send_json({'error': str(e)}, status=500)
+            except Exception as e:
+                print(f"[LOI] Phan tich tong hop: {e}")
+                self.send_json({'error': f'Lỗi máy chủ: {e}'}, status=500)
+            return
+        elif parsed_url.path in ('/api/stocks/signals', '/api/stocks/portfolio', '/api/stocks/sim'):
             self.handle_api_stocks(parsed_url.path.rsplit('/', 1)[1])
             return
         elif parsed_url.path == '/api/stocks/update':
             self.send_json({'update': stocks_api.update_status()})
+            return
+        elif parsed_url.path == '/api/calendar':
+            refresh = urllib.parse.parse_qs(parsed_url.query).get('refresh') == ['1']
+            self.send_json(calendar_api.get(refresh=refresh))
             return
             
         super().do_GET()
@@ -223,13 +241,16 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         
         # API: POST /api/ftmo/sync, POST /api/the5ers/sync (body {"token": ...})
         if parsed_url.path == '/api/ftmo/sync':
-            self.handle_sync(ftmo_api.sync, ftmo_api.FtmoError, 'FTMO')
+            self.handle_sync(ftmo_api.sync, ftmo_api.FtmoError, 'FTMO', after=self.start_pa_update)
             return
         if parsed_url.path == '/api/the5ers/sync':
             self.handle_sync(the5ers_api.sync, the5ers_api.The5ersError, 'The5ers')
             return
         if parsed_url.path == '/api/stocks/update':
             self.handle_stocks_update()
+            return
+        if parsed_url.path == '/api/stocks/book':
+            self.handle_stocks_book()
             return
             
         self.send_error(404, "Not Found")
@@ -256,18 +277,30 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             print(f"[LOI] Khong doc duoc danh sach tai khoan The5ers: {e}")
         self.send_json(accounts)
 
-    def handle_sync(self, sync_fn, error_cls, broker):
+    def handle_sync(self, sync_fn, error_cls, broker, after=None):
         """Nhan token, goi API cua san de tai moi tai khoan + lenh. Token khong duoc in ra log."""
         try:
             length = int(self.headers.get('Content-Length') or 0)
             payload = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
-            self.send_json(sync_fn(payload.get('token') or ''))
+            result = sync_fn(payload.get('token') or '')
+            if after:
+                after(payload.get('token') or '', result)
+            self.send_json(result)
         except error_cls as e:
             print(f"[{broker}] {e}")
             self.send_json({'error': str(e)}, status=e.status)
         except Exception as e:
             print(f"[{broker}] Loi khong mong doi: {type(e).__name__}: {e}")
             self.send_json({'error': f"Lỗi khi lấy dữ liệu {broker}: {e}"}, status=500)
+
+    def start_pa_update(self, token_text, result):
+        """Sau khi tai FTMO xong: chay nen viec tai lenh + nen M1 ve pa-trading cho tab Phan tich tong hop."""
+        try:
+            accounts = [{'login': a['login'], 'size': ftmo_api.size_label(a['capital'])}
+                        for a in ftmo_api.list_accounts()]
+            result['analysis_update'] = forex_analysis.start_update(ftmo_api.extract_token(token_text), accounts)
+        except Exception as e:
+            print(f"[LOI] Khong bat dau cap nhat phan tich: {e}")
 
     def handle_api_trades(self, parsed_url):
         query_params = urllib.parse.parse_qs(parsed_url.query)
@@ -385,13 +418,17 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         services = []
         for sv in state.get('services', []):
             base = {k: sv.get(k) for k in ('key', 'name', 'pair', 'freq', 'data_date', 'max_positions', 'stop_loss_pct')}
-            if part == 'signals':
-                base['signals'] = sv.get('signals')
-                base['positions'] = [{k: p.get(k) for k in ('ticker', 'price', 'ema_vs_wma_pct', 'action', 'pl_pct', 'stop_price')}
-                                     for p in sv.get('positions', [])]
-            else:
-                base.update({k: v for k, v in sv.items() if k != 'signals'})
+            if part == 'sim':      # Mô phỏng: kết quả backtest của hệ
+                base.update({k: sv.get(k) for k in ('equity_ty', 'stock_ty', 'cash_ty', 'ytd_pct', 'from_peak_pct', 'peak_ty',
+                                                     'positions', 'totals', 'recent_closed', 'equity_curve', 'stats')})
+            else:                  # Tín hiệu / Danh mục thật: trạng thái từng mã + gợi ý mua
+                base.update({k: sv.get(k) for k in ('market_ok', 'ideas', 'quotes')})
             services.append(base)
+        if part == 'sim':
+            meta['vnindex'] = state.get('vnindex')
+        else:
+            meta['book'] = stocks_api.get_book()
+            meta['costs'] = state.get('costs')
         meta['services'] = services
         return meta
 
@@ -403,6 +440,18 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             print(f"[Cổ phiếu] Lỗi: {e}")
             self.send_json({'error': f'Lỗi máy chủ: {e}', 'update': stocks_api.update_status()}, status=500)
+
+    def handle_stocks_book(self):
+        """Sửa danh mục thật (vốn, mua, bán, sửa, xoá). Trả lại cả danh mục sau khi sửa."""
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+            payload = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
+            self.send_json({'book': stocks_api.book_action(payload)})
+        except stocks_api.StocksError as e:
+            self.send_json({'error': str(e)}, status=400)
+        except Exception as e:
+            print(f"[Cổ phiếu] Lỗi danh mục: {e}")
+            self.send_json({'error': f'Lỗi máy chủ: {e}'}, status=500)
 
     def handle_stocks_update(self):
         try:

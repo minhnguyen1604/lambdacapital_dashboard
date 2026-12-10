@@ -6,6 +6,9 @@
   (tải lại giá toàn sàn HOSE từ KBS/SSI rồi lưu vào data_prices.db) + tải VNINDEX từ SSI
   để cập nhật analysis/vnindex_daily.csv. update_status() cho biết tiến độ.
 
+- Danh mục thật (mã anh tự mua từ tab Tín hiệu): get_book() / book_action(), lưu ở stocks_book.json
+  (không đưa lên git). Mỗi hệ (D, W) một danh mục riêng: vốn, vị thế đang giữ, lệnh đã chốt.
+
 Đổi thư mục quant-trading bằng biến môi trường QUANT_TRADING_DIR.
 """
 import csv
@@ -18,13 +21,15 @@ import sys
 import threading
 import urllib.parse
 import urllib.request
+import uuid
 from pathlib import Path
 
 QUANT_DIR = Path(os.environ.get('QUANT_TRADING_DIR', r'D:\quant-trading'))
 HERE = Path(__file__).resolve().parent
 CACHE_FILE = HERE / 'stocks_cache.json'
+BOOK_FILE = HERE / 'stocks_book.json'
 ENGINE = HERE / 'stocks_engine.py'
-ENGINE_VERSION = 1
+ENGINE_VERSION = 2
 
 SSI_CHART_URL = 'https://iboard-api.ssi.com.vn/statistics/charts/history'
 USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
@@ -240,3 +245,102 @@ def _run_daily_update():
     code = proc.wait()
     if code != 0:
         raise StocksError('Cập nhật giá lỗi: ' + ' | '.join(tail[-3:]))
+
+
+# ---------------------------------------------------------------- danh mục thật
+_book_lock = threading.Lock()
+SERVICE_KEYS = ('D', 'W')
+
+
+def _empty_book():
+    return {k: {'capital': None, 'positions': [], 'closed': []} for k in SERVICE_KEYS}
+
+
+def get_book():
+    try:
+        book = json.loads(BOOK_FILE.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return _empty_book()
+    for k in SERVICE_KEYS:
+        book.setdefault(k, {'capital': None, 'positions': [], 'closed': []})
+    return book
+
+
+def _save_book(book):
+    tmp = BOOK_FILE.with_suffix('.tmp')
+    tmp.write_text(json.dumps(book, ensure_ascii=False, indent=1), encoding='utf-8')
+    os.replace(tmp, BOOK_FILE)
+
+
+def _date(v):
+    v = str(v or '')
+    try:
+        dt.date.fromisoformat(v)
+    except ValueError:
+        raise StocksError('Ngày không hợp lệ.')
+    return v
+
+
+def _pos_num(v, what, integer=False):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        raise StocksError(f'{what} không hợp lệ.')
+    if not x > 0 or (integer and x != int(x)):
+        raise StocksError(f'{what} phải là số {"nguyên " if integer else ""}lớn hơn 0.')
+    return int(x) if integer else round(x, 2)
+
+
+def _find(items, item_id):
+    for it in items:
+        if it.get('id') == item_id:
+            return it
+    raise StocksError('Không tìm thấy lệnh này (có thể đã bị xoá).')
+
+
+def book_action(p: dict) -> dict:
+    """Sửa danh mục thật. p = {service, action, ...}:
+    capital {capital} · buy {ticker, date, price, qty} · edit {id, date, price, qty}
+    sell {id, date, price, qty} (bán bớt hoặc bán hết) · delete {id, kind: position|closed}."""
+    key = p.get('service')
+    if key not in SERVICE_KEYS:
+        raise StocksError('Hệ không hợp lệ.')
+    action = p.get('action')
+    with _book_lock:
+        book = get_book()
+        b = book[key]
+        if action == 'capital':
+            b['capital'] = _pos_num(p.get('capital'), 'Vốn đầu tư')
+        elif action == 'buy':
+            ticker = str(p.get('ticker') or '').strip().upper()
+            if not re.fullmatch(r'[A-Z0-9]{3,5}', ticker):
+                raise StocksError('Mã cổ phiếu không hợp lệ.')
+            b['positions'].append({'id': uuid.uuid4().hex[:10], 'ticker': ticker, 'buy_date': _date(p.get('date')),
+                                   'buy_price': _pos_num(p.get('price'), 'Giá mua'),
+                                   'qty': _pos_num(p.get('qty'), 'Số cổ phiếu', integer=True)})
+        elif action == 'edit':
+            pos = _find(b['positions'], p.get('id'))
+            pos.update(buy_date=_date(p.get('date')), buy_price=_pos_num(p.get('price'), 'Giá mua'),
+                       qty=_pos_num(p.get('qty'), 'Số cổ phiếu', integer=True))
+        elif action == 'sell':
+            pos = _find(b['positions'], p.get('id'))
+            qty = _pos_num(p.get('qty'), 'Số cổ phiếu bán', integer=True)
+            if qty > pos['qty']:
+                raise StocksError(f"Chỉ đang giữ {pos['qty']} cổ phiếu {pos['ticker']}.")
+            sell_date = _date(p.get('date'))
+            if sell_date < pos['buy_date']:
+                raise StocksError('Ngày bán không được trước ngày mua.')
+            b['closed'].append({'id': uuid.uuid4().hex[:10], 'ticker': pos['ticker'], 'buy_date': pos['buy_date'],
+                                'buy_price': pos['buy_price'], 'qty': qty, 'sell_date': sell_date,
+                                'sell_price': _pos_num(p.get('price'), 'Giá bán')})
+            pos['qty'] -= qty
+            if pos['qty'] == 0:
+                b['positions'].remove(pos)
+        elif action == 'delete':
+            items = b['closed'] if p.get('kind') == 'closed' else b['positions']
+            items.remove(_find(items, p.get('id')))
+        else:
+            raise StocksError('Thao tác không hợp lệ.')
+        _save_book(book)
+        return book
+
