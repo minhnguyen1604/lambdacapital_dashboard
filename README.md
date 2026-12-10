@@ -39,7 +39,8 @@ lambdacapital/
 ├── forex_r_engine.py # Tính R thực tế + V1 bằng code của pa-trading-optimization
 ├── pa_sync.py        # Tải lệnh + nến FTMO mới về pa-trading khi dán token
 ├── stocks.js      # Tab Cổ phiếu: Tín hiệu / Danh mục / Mô phỏng
-├── calendar.js    # Tab Lịch kinh tế: tin đỏ / vàng / ngày lễ USD, JPY tuần này
+├── calendar.js    # Tab Lịch kinh tế: tin tuần này, lọc theo mức tin, đồng tiền, ngày
+├── summary.js     # Tab Tổng quan: tiền lãi từ các tài khoản thật theo ngày / tuần / tháng
 ├── calendar_api.py # Tải lịch từ Forex Factory (file công khai), lưu tạm calendar_cache.json
 ├── stocks_api.py  # Cổ phiếu: lưu tạm kết quả, nút Cập nhật giá, danh mục thật
 ├── stocks_engine.py # Cổ phiếu: chạy code quant-trading, trả JSON

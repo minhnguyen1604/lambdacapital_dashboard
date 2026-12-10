@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261250">
+  <link rel="stylesheet" href="style.css?v=20261253">
   <!-- Chart.js for high-fidelity data visualization -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
@@ -253,21 +253,7 @@
 
         <!-- GENERAL OVERVIEW SUMMARY VIEW -->
         <div id="view-summary" class="view-panel" style="display: none; width: 100%;">
-          <div class="sum-wrap">
-            <div class="kpi-grid sum-kpis">
-              <div class="kpi-card"><span class="kpi-title">Vốn ban đầu</span><span class="kpi-value" id="sum-initial-capital">—</span><span class="stk-sub" id="sum-initial-sub"></span></div>
-              <div class="kpi-card"><span class="kpi-title">Số dư</span><span class="kpi-value" id="sum-balance">—</span><span class="stk-sub" id="sum-balance-sub"></span></div>
-              <div class="kpi-card"><span class="kpi-title">Lãi / lỗ</span><span class="kpi-value" id="sum-profit">—</span><span class="stk-sub" id="sum-profit-sub"></span></div>
-              <div class="kpi-card"><span class="kpi-title">Số lệnh</span><span class="kpi-value" id="sum-total-trades">—</span><span class="stk-sub" id="sum-trades-sub"></span></div>
-            </div>
-            <div class="chart-panel">
-              <h2 class="panel-title">Tài khoản thật</h2>
-              <div class="stk-table-wrap"><table class="stk-table">
-                <thead><tr><th>Tài khoản</th><th class="num">Vốn</th><th class="num">Số dư</th><th class="num">Lãi / lỗ</th><th class="num">% vốn</th><th class="num">Tỷ lệ thắng</th><th class="num">Số lệnh</th></tr></thead>
-                <tbody id="summary-table-body"></tbody>
-              </table></div>
-            </div>
-          </div>
+          <div id="sum-content" class="sum-wrap"></div>
         </div>
         
       </div>
@@ -337,10 +323,11 @@
   </div>
 
   <!-- Main JavaScript App Logic -->
-  <script src="app.js?v=20261250"></script>
-  <script src="stocks.js?v=20261250"></script>
-  <script src="forex_account.js?v=20261250"></script>
-  <script src="forex_analysis.js?v=20261250"></script>
-  <script src="calendar.js?v=20261250"></script>
+  <script src="app.js?v=20261253"></script>
+  <script src="stocks.js?v=20261253"></script>
+  <script src="forex_account.js?v=20261253"></script>
+  <script src="forex_analysis.js?v=20261253"></script>
+  <script src="calendar.js?v=20261253"></script>
+  <script src="summary.js?v=20261253"></script>
 </body>
 </html>

@@ -220,9 +220,8 @@ function renderForexAnalysis() {
   }
   const trades = faTrades();
   const pending = faTrades(true).length;
-  faPeriod = (trades.length
-    ? `${trades.length} lệnh · ${fmtDateVi(trades[0].open_vn.slice(0, 10))} → ${fmtDateVi(trades[trades.length - 1].open_vn.slice(0, 10))}`
-    : '') + (pending ? ` · <span title="V1 cần nến M1 tới lúc lệnh đóng theo quy tắc, sẽ tính khi tải được nến">+${pending} lệnh chờ nến</span>` : '');
+  // Thanh tiêu đề chỉ báo khi còn lệnh chờ nến M1
+  faPeriod = pending ? `<span title="V1 cần nến M1 tới lúc lệnh đóng theo quy tắc, sẽ tính khi tải được nến">+${pending} lệnh chờ nến</span>` : '';
   faRenderToolbar();
   if (!trades.length) {
     content.innerHTML = `<div class="chart-panel stk-empty"><div class="stk-empty-title">Không có lệnh nào trong khoảng thời gian này</div></div>`;
