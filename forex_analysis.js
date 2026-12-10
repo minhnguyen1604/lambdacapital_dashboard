@@ -44,6 +44,20 @@ const FA_HOLDS = [
   { label: '1 – 2 ngày', test: h => h >= 24 && h < 48 },
   { label: '> 2 ngày', test: h => h >= 48 }
 ];
+// Quản lý lệnh: giá đã chạy có lợi (MFE) / ngược (MAE) tối đa bao nhiêu R trong lúc giữ lệnh
+const FA_MFE_BINS = [
+  { label: 'Từ 2R', test: x => x >= 2 },
+  { label: '1–2R', test: x => x >= 1 && x < 2 },
+  { label: '0,5–1R', test: x => x >= 0.5 && x < 1 },
+  { label: 'Dưới 0,5R', test: x => x < 0.5 }
+];
+const FA_MAE_BINS = [
+  { label: 'Dưới 0,25R', test: x => x > -0.25 },
+  { label: '0,25–0,5R', test: x => x <= -0.25 && x > -0.5 },
+  { label: '0,5–0,75R', test: x => x <= -0.5 && x > -0.75 },
+  { label: 'Từ 0,75R', test: x => x <= -0.75 }
+];
+const FA_ROLL = 10;                     // độ ổn định: kỳ vọng của 10 lệnh gần nhất
 const FA_ORANGE = '#ff7a00', FA_GREY = '#94a3b8';
 
 const faState = { mode: localStorage.getItem('lc-fa-mode') === 'v1' ? 'v1' : 'real' };
@@ -127,7 +141,11 @@ function setFaMode(mode) {
 
 // ---------------------------------------------------------------- tính toán
 function faDate(s) { return s ? new Date(s.replace(' ', 'T')) : null; }
-function faR(v, digits = 2) { return v === null || v === undefined || !isFinite(v) ? '—' : fmtSigned(v, digits, 'R'); }
+function faR(v, digits = 2) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  const x = +v.toFixed(digits);
+  return fmtSigned(x === 0 ? 0 : x, digits, 'R');       // tránh hiện "−0,00R"
+}
 function faPct(x, n) { return n ? fmtNum(x / n * 100, 0) + '%' : '—'; }
 // "Đóng tay" (thực tế) tách theo kết quả: chốt lời / hòa / cắt lỗ
 function faExit(mode, code, r) {
@@ -150,7 +168,10 @@ function faTrades(pending = false) {
       const d = faDate(t.open_vn);
       return !(start && d < start) && !(end && d > end);
     })
-    .map(t => ({ ...t, r: v1 ? t.v1_R : t.R, ex: v1 ? t.v1_exit : t.exit, hold: v1 ? t.v1_hold_h : t.hold_h }))
+    .map(t => ({
+      ...t, r: v1 ? t.v1_R : t.R, ex: v1 ? t.v1_exit : t.exit, hold: v1 ? t.v1_hold_h : t.hold_h,
+      close: v1 ? t.v1_close_vn : t.close_vn, mfe: v1 ? t.v1_mfe : t.mfe, mae: v1 ? t.v1_mae : t.mae
+    }))
     .sort((a, b) => a.open_vn.localeCompare(b.open_vn));
 }
 
@@ -218,6 +239,9 @@ function renderForexAnalysis() {
       <div class="chart-panel"><div class="fa-panel-head"><h2 class="panel-title">R theo tháng</h2>${faLegend()}</div>
         <div class="fa-chart"><canvas id="fa-month-chart"></canvas></div></div>
     </div>`,
+    `<div class="chart-panel"><div class="fa-panel-head"><h2 class="panel-title">Kỳ vọng ${FA_ROLL} lệnh gần nhất</h2>${faLegend()}</div>
+      <div class="fa-chart"><canvas id="fa-roll-chart"></canvas></div></div>`,
+    `<h2 class="fa-section">Theo nhóm</h2>`,
     `<div class="fa-grid">
       ${faTable('Cặp và chiều', [...pairs,
         { label: 'Mua', list: trades.filter(t => t.dir === 'BUY'), sep: true },
@@ -229,10 +253,23 @@ function renderForexAnalysis() {
       ${faTable('Phân bố R', FA_RBINS.map(b => ({ label: b.label, list: trades.filter(t => b.test(t.r)) })), { share: true })}
       ${faTable('Cách thoát', faGroupBy(trades, t => faExit(mode, t.ex, t.r)), { sort: true, share: true })}
     </div>`,
+    `<h2 class="fa-section">Quản lý lệnh</h2>`,
+    `<div class="fa-grid">
+      ${faExcursionHtml(trades)}
+      ${faTable('Có lợi tối đa', FA_MFE_BINS.map(b => ({ label: b.label, list: trades.filter(t => t.mfe !== null && b.test(t.mfe)) })))}
+      ${faTable('Ngược tối đa', FA_MAE_BINS.map(b => ({ label: b.label, list: trades.filter(t => t.mae !== null && b.test(t.mae)) })))}
+    </div>`,
+    `<h2 class="fa-section">Thói quen</h2>`,
+    `<div class="fa-grid">
+      ${faTable('Sau lệnh trước', faAfterGroups(trades))}
+      ${faTable('Lệnh thứ mấy trong ngày', faNthGroups(trades))}
+      ${faTable('Số lệnh trong tuần', faWeekGroups(trades))}
+    </div>`,
     faTradesHtml(trades)
   ].join('');
   faDrawCurve(trades);
   faDrawMonthly(trades);
+  faDrawRolling(trades);
 }
 
 // Nút chọn chế độ + số lệnh nằm trên thanh tiêu đề, cạnh đường dẫn (app.js xoá khi rời tab)
@@ -312,6 +349,67 @@ function faTable(title, groups, opts = {}) {
     </tr>`).join('')}</tbody></table></div>`;
 }
 
+// Trung vị theo kết quả: giá đã chạy có lợi / ngược bao xa, thoát ở đâu, bỏ lại bao nhiêu so với đỉnh
+function faExcursionHtml(trades) {
+  const groups = [
+    { label: 'Thắng', list: trades.filter(t => t.r > FA_BE) },
+    { label: 'Hòa', list: trades.filter(t => Math.abs(t.r) <= FA_BE) },
+    { label: 'Thua', list: trades.filter(t => t.r < -FA_BE) }
+  ].map(g => ({ ...g, list: g.list.filter(t => t.mfe !== null && t.mae !== null) }));
+  const med = (g, fn) => g.list.length ? faR(faMedian(g.list.map(fn))) : '—';
+  const rows = [
+    ['Có lợi tối đa', t => t.mfe, 'Giá đã chạy có lợi xa nhất trong lúc giữ lệnh'],
+    ['Ngược tối đa', t => t.mae, 'Giá đã chạy ngược xa nhất trong lúc giữ lệnh'],
+    ['Thoát ở', t => t.r, ''],
+    ['Bỏ lại từ đỉnh', t => t.mfe - t.r, 'Có lợi tối đa trừ R lúc thoát']
+  ];
+  return `<div class="chart-panel fa-group"><h2 class="panel-title">Trung vị theo kết quả</h2>
+    <table class="stk-table fa-gtable">
+    <colgroup><col class="fa-c-label"><col class="fa-c-x"><col class="fa-c-x"><col class="fa-c-x"></colgroup>
+    <thead><tr><th></th>${groups.map(g => `<th class="num">${g.label}</th>`).join('')}</tr></thead>
+    <tbody><tr><td><b>Lệnh</b></td>${groups.map(g => `<td class="num">${g.list.length || '—'}</td>`).join('')}</tr>
+    ${rows.map(([label, fn, tip]) => `<tr${tip ? ` title="${tip}"` : ''}><td><b>${label}</b></td>${groups.map(g =>
+      `<td class="num ${g.list.length < FA_FEW ? 'fa-few-cell' : ''}">${med(g, fn)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// Kết quả lệnh theo lệnh đã đóng ngay trước lúc vào lệnh này (lệnh đầu tiên trong khoảng xem thì bỏ qua)
+function faAfterGroups(trades) {
+  const byClose = trades.filter(t => t.close).slice().sort((a, b) => a.close.localeCompare(b.close));
+  const prevOf = t => { let p = null; for (const c of byClose) { if (c.close <= t.open_vn) p = c; else break; } return p; };
+  const g = { win: [], be: [], loss: [] };
+  trades.forEach(t => {
+    const p = prevOf(t);
+    if (!p) return;
+    g[p.r > FA_BE ? 'win' : p.r < -FA_BE ? 'loss' : 'be'].push(t);
+  });
+  return [{ label: 'Sau thắng', list: g.win }, { label: 'Sau hòa', list: g.be }, { label: 'Sau thua', list: g.loss }];
+}
+
+// Lệnh thứ 1, 2, 3+ trong cùng ngày (giờ Việt Nam)
+function faNthGroups(trades) {
+  const seen = {}, g = [[], [], []];
+  trades.forEach(t => {
+    const d = t.open_vn.slice(0, 10);
+    seen[d] = (seen[d] || 0) + 1;
+    g[Math.min(seen[d], 3) - 1].push(t);
+  });
+  return [{ label: 'Lệnh 1', list: g[0] }, { label: 'Lệnh 2', list: g[1] }, { label: 'Lệnh 3+', list: g[2] }];
+}
+
+// Mỗi lệnh xếp theo tổng số lệnh của tuần đó (tuần bắt đầu thứ 2)
+function faWeekGroups(trades) {
+  const week = t => { const d = faDate(t.open_vn.slice(0, 10) + ' 00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toDateString(); };
+  const count = {};
+  trades.forEach(t => { const w = week(t); count[w] = (count[w] || 0) + 1; });
+  const n = t => count[week(t)];
+  return [
+    { label: '1–2 lệnh', list: trades.filter(t => n(t) <= 2) },
+    { label: '3–4 lệnh', list: trades.filter(t => n(t) >= 3 && n(t) <= 4) },
+    { label: 'Từ 5 lệnh', list: trades.filter(t => n(t) >= 5) }
+  ];
+}
+
 function faTradesHtml(trades) {
   const v1 = faState.mode === 'v1';
   const rows = trades.slice().reverse().map(t => {
@@ -357,6 +455,36 @@ function faDrawCurve(trades) {
       labels, datasets: [
         { label: cur.label, data: cum(cur.field), borderColor: FA_ORANGE, backgroundColor: 'rgba(255,122,0,0.08)', fill: true, borderWidth: 2, pointRadius: 0, tension: 0.15 },
         { label: oth.label, data: cum(oth.field), borderColor: FA_GREY, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0.15 }
+      ]
+    },
+    options: opts
+  }));
+}
+
+// Kỳ vọng (R trung bình) của FA_ROLL lệnh gần nhất tại mỗi lệnh: thấy hệ thống đang tốt lên hay xấu đi
+function faDrawRolling(trades) {
+  const canvas = document.getElementById('fa-roll-chart');
+  if (!canvas || typeof Chart === 'undefined') return;
+  const cur = faMode(faState.mode), oth = faOther();
+  const idx = trades.map((_, i) => i).filter(i => i >= FA_ROLL - 1);
+  const roll = field => idx.map(i => +(trades.slice(i - FA_ROLL + 1, i + 1).reduce((a, t) => a + t[field], 0) / FA_ROLL).toFixed(3));
+  const opts = FA_CHART_OPTS();
+  opts.scales.y.ticks.callback = v => fmtSigned(v, 1, 'R');
+  opts.scales.y.grid.color = ctx => ctx.tick && ctx.tick.value === 0 ? '#cbd5e1' : '#f1f5f9';
+  opts.plugins.tooltip = {
+    callbacks: {
+      title: items => { const i = idx[items[0].dataIndex]; return `Lệnh ${i - FA_ROLL + 2}–${i + 1} · đến ${fmtDateVi(trades[i].open_vn.slice(0, 10))}`; },
+      label: ctx => `${ctx.dataset.label}: ${faR(ctx.parsed.y)} / lệnh`
+    }
+  };
+  if (!idx.length) { canvas.parentElement.innerHTML = `<div class="fa-empty">Cần ít nhất ${FA_ROLL} lệnh</div>`; return; }
+  faCharts.push(new Chart(canvas.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: idx.map(i => fmtDateVi(trades[i].open_vn.slice(0, 10))),
+      datasets: [
+        { label: cur.label, data: roll(cur.field), borderColor: FA_ORANGE, borderWidth: 2, pointRadius: 0, tension: 0.15 },
+        { label: oth.label, data: roll(oth.field), borderColor: FA_GREY, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, tension: 0.15 }
       ]
     },
     options: opts

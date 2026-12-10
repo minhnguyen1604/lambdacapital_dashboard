@@ -2830,3 +2830,9 @@ select.config-control {
 @media (max-width: 1180px) {
   .sum-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Phân tích tổng hợp: tiêu đề nhóm, bảng trung vị, biểu đồ kỳ vọng gần nhất */
+.fa-section { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text-primary); margin: var(--space-2) 0 calc(-1 * var(--space-1)); }
+.fa-c-x { width: 22.33%; }
+.fa-few-cell { opacity: 0.5; }
+.fa-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); }

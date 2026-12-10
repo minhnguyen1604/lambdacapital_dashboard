@@ -6,12 +6,14 @@ Dashboard (forex_analysis.py) chạy file này như một tiến trình con, gi�
 đúng môi trường và đúng quy tắc của pa-trading:
 - Lệnh unique (đã gộp lệnh trùng giữa các tài khoản), R = (giá đóng - giá vào) / rủi ro theo SL BAN ĐẦU.
 - v1: cùng điểm vào + SL ban đầu, quản lý theo backtest.V1 trên nến M1 thật. Chỉ các mã backtest.ALLOWED.
+- mfe / mae: giá đã chạy có lợi / ngược tối đa (R) trong lúc giữ lệnh. Thực tế lấy từ FTMO,
+  v1 tính trên nến M1 từ lúc vào tới lúc v1 đóng lệnh.
 """
 import json
 import sys
 from pathlib import Path
 
-ENGINE_VERSION = 2
+ENGINE_VERSION = 3
 
 pa_dir = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(pa_dir))
@@ -79,7 +81,9 @@ def main():
             'R': num(r.R),
             'exit': actual_exit(r.exit_type, r.R),
             'hold_h': num(r.hold_h, 2),
+            'mfe': num(r.mfe_R), 'mae': num(r.mae_R),
             'v1_R': None, 'v1_exit': None, 'v1_hold_h': None, 'v1_close_vn': None, 'v1_pending': False,
+            'v1_mfe': None, 'v1_mae': None,
         }
         if r.symbol in bt.ALLOWED:
             p = bt.load_path(r)
@@ -95,6 +99,10 @@ def main():
                 t['v1_exit'] = v1_exit(res['why'], res['R'])
                 t['v1_hold_h'] = num((t1 - pd.Timestamp(p.t[0])) / pd.Timedelta(hours=1), 2)
                 t['v1_close_vn'] = ts(max(t1, t0) + VN)
+                # Các nến trước nến đóng lệnh + chính mức đóng (nến đóng chỉ chạy tới mức SL/TP/giá thoát)
+                i = res['i']
+                t['v1_mfe'] = num(max(0.0, float(np.max(p.best[:i])) if i else 0.0, res['R']))
+                t['v1_mae'] = num(min(0.0, float(np.min(p.worst[:i])) if i else 0.0, res['R']))
         trades.append(t)
     out = {
         'engine_version': ENGINE_VERSION,
