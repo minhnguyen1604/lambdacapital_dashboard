@@ -18,6 +18,7 @@ A premium, highly interactive internal trading dashboard for **Lambda Capital**.
    - 4 thẻ theo luật quỹ (luôn tính trên mọi lệnh): Lãi / lỗ (tiến độ tới mục tiêu), Lỗ ngày (kèm "hôm nay còn
      được lỗ"), Lỗ tổng so với vốn (kèm "còn được lỗ"), Sụt từ đỉnh. Thanh chuyển vàng khi tới 70% giới hạn, đỏ khi tới 90%.
    - Luật quỹ nằm ở `RULES` / `rules_for` trong `ftmo_api.py` và `the5ers_api.py` (mục tiêu, lỗ ngày, lỗ tổng, % vốn ban đầu).
+     Lỗ ngày của FTMO 1-Step (tài khoản 10k) tính trên số dư đầu ngày (`daily_base: 'day_start'`), còn lại trên vốn ban đầu.
      "Hôm nay" theo giờ server (UTC+2/+3), chỉ tính lệnh đã đóng.
    - Đường vốn (đường kẻ vốn ban đầu, mục tiêu, mức lỗ tối đa), bảng chỉ số 3 nhóm (Kết quả, Rủi ro, Chất lượng hệ),
      lịch giao dịch có cột tổng tuần (mở sẵn tháng có lệnh cuối, bấm ngày để lọc lịch sử lệnh), lịch sử lệnh.

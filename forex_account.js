@@ -54,19 +54,29 @@ function accRisk(acc, trades) {
   const cap = acc.capital || 0;
   const rules = acc.rules || null;
   let bal = cap, peak = cap, low = cap, maxDD = 0, maxDDPct = 0;
-  const daily = {};
+  const daily = {}, dayStart = {};
   accSorted(trades).forEach(t => {
+    if (t.date && !(t.date in dayStart)) dayStart[t.date] = bal;   // số dư đầu ngày (lệnh đã đóng)
     bal += t.amount;
     peak = Math.max(peak, bal);
     low = Math.min(low, bal);
     if (peak - bal > maxDD) { maxDD = peak - bal; maxDDPct = peak > 0 ? maxDD / peak * 100 : 0; }
     if (t.date) daily[t.date] = (daily[t.date] || 0) + t.amount;
   });
-  let worstDay = 0, worstDate = null;
-  Object.entries(daily).forEach(([d, v]) => { if (v < worstDay) { worstDay = v; worstDate = d; } });
+  // Lỗ ngày tính trên vốn ban đầu, hoặc trên số dư đầu ngày (FTMO 1-Step: rules.daily_base = 'day_start').
+  // Ngày lỗ nhất = ngày lỗ nhiều nhất so với mức tính đó.
+  const fromDayStart = !!rules && rules.daily_base === 'day_start';
+  const base = d => (fromDayStart ? (d in dayStart ? dayStart[d] : bal) : cap);
+  let worstDay = 0, worstDate = null, worstRatio = 0;
+  Object.entries(daily).forEach(([d, v]) => {
+    const ratio = base(d) > 0 ? -v / base(d) : 0;
+    if (v < 0 && ratio > worstRatio) { worstRatio = ratio; worstDay = v; worstDate = d; }
+  });
+  const today = accToday();
   return {
     cap, rules, balance: bal, profit: bal - cap, peak, low, maxDD, maxDDPct, worstDay, worstDate,
-    today: daily[accToday()] || 0, active: acc.group !== 'ended',
+    fromDayStart, worstBase: worstDate ? base(worstDate) : cap, todayBase: base(today),
+    today: daily[today] || 0, active: acc.group !== 'ended',
     lossInit: Math.max(0, cap - low),
   };
 }
@@ -89,7 +99,9 @@ function accCard(title, value, valueCls, side, bar, foot, tip = '') {
 
 function accKpisHtml(r) {
   const R = r.rules, cap = r.cap;
-  const dailyLimit = R ? cap * R.daily / 100 : 0;
+  const dailyLimit = R ? r.worstBase * R.daily / 100 : 0;           // giới hạn của ngày lỗ nhất
+  const todayLimit = R ? r.todayBase * R.daily / 100 : 0;           // giới hạn hôm nay
+  const dailyOf = r.fromDayStart ? 'số dư đầu ngày' : 'vốn ban đầu';
   const maxLimit = R ? cap * R.max / 100 : 0;
 
   // 1. Lãi / lỗ + tiến độ tới mục tiêu
@@ -102,13 +114,15 @@ function accKpisHtml(r) {
     `Số dư ${fmtUsd(r.balance)}${target ? ` · mục tiêu ${R.target}% = ${fmtUsd(target)}` : ''}`);
 
   // 2. Lỗ trong ngày
-  const left = dailyLimit - Math.max(0, -r.today);
+  const left = todayLimit - Math.max(0, -r.today);
   const foot2 = r.active && R
-    ? `Hôm nay còn được lỗ <b class="${left < dailyLimit * 0.3 ? 'negative' : ''}">${fmtUsd(Math.max(0, left))}</b>`
+    ? `Hôm nay còn được lỗ <b class="${left < todayLimit * 0.3 ? 'negative' : ''}">${fmtUsd(Math.max(0, left))}</b>`
     : (r.worstDate ? `Ngày lỗ nhất: ${fmtDateVi(r.worstDate)}` : 'Chưa có ngày lỗ');
   const c2 = accCard(R ? `Lỗ ngày · tối đa ${R.daily}%` : 'Lỗ ngày lớn nhất', fmtUsd(r.worstDay), r.worstDay < 0 ? 'negative' : '',
-    accPct(cap ? -r.worstDay / cap * 100 : 0), accBar(-r.worstDay, dailyLimit), foot2,
-    `Ngày lỗ nhiều nhất (lệnh đã đóng, theo giờ server).${R ? ` Giới hạn ${R.daily}% vốn ban đầu = ${fmtUsd(dailyLimit)}.` : ''}` +
+    accPct(r.worstBase ? -r.worstDay / r.worstBase * 100 : 0), accBar(-r.worstDay, dailyLimit), foot2,
+    `Ngày lỗ nhiều nhất (lệnh đã đóng, theo giờ server).` +
+    (R ? ` Giới hạn ${R.daily}% ${dailyOf}${r.fromDayStart && r.worstDate ? ` = ${fmtUsd(dailyLimit)} ngày ${fmtDateVi(r.worstDate)}` : ` = ${fmtUsd(dailyLimit)}`}.` : '') +
+    (r.active && R && r.fromDayStart ? ` Hôm nay: ${R.daily}% của ${fmtUsd(r.todayBase)} = ${fmtUsd(todayLimit)}.` : '') +
     (r.active && R ? ` "Hôm nay" chỉ tính lệnh đã đóng hôm nay, chưa gồm lệnh đang mở.` : ''));
 
   // 3. Lỗ so với vốn ban đầu

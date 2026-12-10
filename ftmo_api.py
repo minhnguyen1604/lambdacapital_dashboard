@@ -209,13 +209,14 @@ STAGE_NAMES = {'challenge': 'Challenge', 'verification': 'Verification', 'ftmo_a
 
 # Luat quy FTMO (% von ban dau): muc tieu loi nhuan, lo toi da trong ngay, lo toi da.
 # None = khong co muc tieu (tai khoan that).
+# daily_base: lo ngay tinh tren von ban dau ('initial', mac dinh) hay so du dau ngay ('day_start', 1-Step).
 RULES = {
     ('two_step', 'challenge'):    {'target': 10, 'daily': 5, 'max': 10},
     ('two_step', 'verification'): {'target': 5,  'daily': 5, 'max': 10},
     ('two_step', 'ftmo_account'): {'target': None, 'daily': 5, 'max': 10},
-    ('one_step', 'challenge'):    {'target': 10, 'daily': 3, 'max': 10},
-    ('one_step', 'verification'): {'target': 10, 'daily': 3, 'max': 10},
-    ('one_step', 'ftmo_account'): {'target': None, 'daily': 3, 'max': 10},
+    ('one_step', 'challenge'):    {'target': 10, 'daily': 3, 'max': 10, 'daily_base': 'day_start'},
+    ('one_step', 'verification'): {'target': 10, 'daily': 3, 'max': 10, 'daily_base': 'day_start'},
+    ('one_step', 'ftmo_account'): {'target': None, 'daily': 3, 'max': 10, 'daily_base': 'day_start'},
 }
 
 
