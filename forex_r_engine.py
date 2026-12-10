@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-ENGINE_VERSION = 3
+ENGINE_VERSION = 4
 
 pa_dir = Path(sys.argv[1]).resolve()
 sys.path.insert(0, str(pa_dir))
@@ -52,7 +52,7 @@ def actual_exit(exit_type, r):
 
 def v1_exit(why, r):
     if why == 'sl':
-        return 'sl' if r < -0.5 else 'sl_be'
+        return 'sl' if r < -0.5 else ('sl_be' if r < 0.5 else 'sl_lock')
     return why
 
 
