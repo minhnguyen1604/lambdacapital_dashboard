@@ -28,6 +28,8 @@ stocks_cache.json
 stocks_cache.tmp
 stocks_book.json
 stocks_book.tmp
+stocks_events.json
+stocks_events.tmp
 forex_r_cache.json
 forex_r_cache.tmp
 server.log

@@ -11,7 +11,6 @@ const STOCK_TABS = {
   sim:       { label: 'Mô phỏng', nav: 'nav-stock-sim', data: 'sim' }
 };
 const STOCK_SERVICE_NAMES = { D: 'Khung ngày', W: 'Khung tuần' };
-const STOCK_STALE_DAYS = 4;   // giá cũ hơn số ngày này thì nhắc cập nhật
 const STOCK_NEAR_SELL = 0.5;  // EMA chỉ còn cao hơn WMA dưới 0,5% là sát tín hiệu bán
 const STOCK_LOT = 100;        // lô chẵn HOSE
 const STOCK_ICON = {
@@ -133,19 +132,35 @@ function parseIsoDate(iso) { const [y, m, d] = iso.split('-').map(Number); retur
 function isoOf(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
-function daysSince(iso) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  return Math.round((today - parseIsoDate(iso)) / 86400000);
+function isWeekend(d) { return d.getDay() === 0 || d.getDay() === 6; }
+// Phiên gần nhất đã có giá đóng cửa: hôm nay nếu là ngày thường và đã qua 15h, không thì ngày thường trước đó
+// (chưa tính ngày lễ)
+function lastClosedSession() {
+  const now = new Date(), d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  if (isWeekend(d) || now.getHours() < 15) do { d.setDate(d.getDate() - 1); } while (isWeekend(d));
+  return d;
 }
-// Phiên áp dụng tín hiệu: phiên giao dịch kế tiếp (khung ngày) hoặc tuần kế tiếp (khung tuần)
+// Số phiên (ngày thường) đã đóng cửa mà dữ liệu chưa có
+function sessionsBehind(lastIso) {
+  const d = parseIsoDate(lastIso), end = lastClosedSession();
+  let n = 0;
+  for (d.setDate(d.getDate() + 1); d <= end; d.setDate(d.getDate() + 1)) if (!isWeekend(d)) n++;
+  return n;
+}
+// Phiên áp dụng tín hiệu: phiên giao dịch kế tiếp (khung ngày) hoặc tuần kế tiếp (khung tuần),
+// không sớm hơn phiên kế tiếp tính từ hôm nay (khi giá chưa cập nhật)
 function nextSessionText(svc) {
   const d = parseIsoDate(svc.data_date);
+  const earliest = lastClosedSession();
+  do { earliest.setDate(earliest.getDate() + 1); } while (isWeekend(earliest));
   if (svc.freq === 'W') {
     d.setDate(d.getDate() + 7);
+    while (d < earliest) d.setDate(d.getDate() + 7);
     return `đầu tuần ${fmtDateVi(isoOf(d))}`;
   }
-  do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
-  return `phiên ${fmtDateVi(isoOf(d))}`;
+  do { d.setDate(d.getDate() + 1); } while (isWeekend(d));
+  return `phiên ${fmtDateVi(isoOf(d < earliest ? earliest : d))}`;
 }
 // Nến tuần đang dở: phiên cuối có giá chưa tới thứ Sáu của tuần đó
 function weekNotFinished(data, svc) {
@@ -153,6 +168,9 @@ function weekNotFinished(data, svc) {
   const friday = parseIsoDate(svc.data_date);
   friday.setDate(friday.getDate() + 4);
   return parseIsoDate(data.market.last_date) < friday;
+}
+function weekWarnHtml(data, svc) {
+  return weekNotFinished(data, svc) ? `<div class="stk-alert warn"><b>Tuần chưa đóng nến</b> (giá đến ${fmtDateVi(data.market.last_date)}): tín hiệu tuần chỉ chốt sau phiên thứ Sáu.</div>` : '';
 }
 function dataDateText(svc) {
   return svc.freq === 'W' ? `tuần ${fmtDateVi(svc.data_date)}` : `phiên ${fmtDateVi(svc.data_date)}`;
@@ -203,10 +221,10 @@ function renderStockAlert(data) {
            (update.total ? ` · ${update.done}/${update.total} mã` : '') + '…' +
            (pct !== null ? `<div class="stk-progress"><span style="width:${pct}%"></span></div>` : '');
   } else if (stockTab !== 'sim' && data && data.market && data.market.last_date) {
-    const late = daysSince(data.market.last_date);
-    if (late > STOCK_STALE_DAYS) {
+    const late = sessionsBehind(data.market.last_date);
+    if (late > 0) {
       cls = 'warn';
-      html = `<b>Giá cũ ${late} ngày</b> (đến ${fmtDateVi(data.market.last_date)}). Bấm <b>Cập nhật giá</b> trước khi đặt lệnh.`;
+      html = `<b>Giá chậm ${late} phiên</b> (mới đến ${fmtDateVi(data.market.last_date)}). Bấm <b>Cập nhật giá</b> trước khi đặt lệnh.`;
     }
   }
   box.className = `stk-alert ${cls}`;
@@ -222,7 +240,7 @@ function stockTable(head, rows, foot = '') {
 // ---------------------------------------------------------------- danh mục thật
 // Tính lại danh mục thật của một hệ theo giá mới nhất. Phí giống backtest (mua 0,15%; bán 0,25% gồm thuế).
 function stockBook(data, svc) {
-  const b = (data.book && data.book[svc.key]) || { capital: null, positions: [], closed: [] };
+  const b = (data.book && data.book[svc.key]) || { capital: null, positions: [], closed: [], dividends: [] };
   const fb = (data.costs && data.costs.buy) || 0.0015;
   const fs = (data.costs && data.costs.sell) || 0.0025;
   const quotes = svc.quotes || {};
@@ -248,13 +266,19 @@ function stockBook(data, svc) {
   const openCost = positions.reduce((s, p) => s + p.cost, 0);
   const value = positions.reduce((s, p) => s + (p.value !== null ? p.value : p.cost), 0);
   const realized = closed.reduce((s, c) => s + c.pl, 0);
-  const cash = b.capital !== null ? b.capital - openCost + realized : null;
+  // Cổ tức tiền (đã trừ thuế 5%): vào tiền mặt từ ngày trả
+  const today = todayIso();
+  const dividends = (b.dividends || []).map(d => ({ ...d, paid: !!d.pay_date && d.pay_date <= today }));
+  const divPaid = dividends.filter(d => d.paid).reduce((s, d) => s + d.amount, 0);
+  const cash = b.capital !== null ? b.capital - openCost + realized + divPaid : null;
   const total = cash !== null ? cash + value : null;
   const tickers = new Set(positions.map(p => p.ticker));
+  // Mã có tín hiệu bán / chạm cắt lỗ ở mọi lần mua: phiên tới bán ra, chỗ đó mua được mã mới (giống hệ mô phỏng)
+  const leaving = [...tickers].filter(t => positions.every(p => p.ticker !== t || p.action === 'sell' || p.action === 'stop')).length;
   return {
-    capital: b.capital, positions, closed, openCost, value, realized, cash, total, tickers, fb, fs,
+    capital: b.capital, positions, closed, openCost, value, realized, cash, total, tickers, fb, fs, dividends, divPaid,
     openPl: value - openCost,
-    free: Math.max(0, svc.max_positions - tickers.size),
+    free: Math.max(0, svc.max_positions - tickers.size + leaving),
     perStock: total !== null ? Math.min(total / svc.max_positions, Math.max(cash, 0)) : null
   };
 }
@@ -342,7 +366,7 @@ function renderSignalsHtml(data, svc) {
 
     <div class="chart-panel">
       <h2 class="panel-title">Gợi ý mua · ${dataDateText(svc)}</h2>
-      ${weekNotFinished(data, svc) ? `<div class="stk-alert warn"><b>Tuần chưa đóng nến</b> (giá đến ${fmtDateVi(data.market.last_date)}): tín hiệu tuần chỉ chốt sau phiên thứ Sáu.</div>` : ''}
+      ${weekWarnHtml(data, svc)}
       ${ideas.length ? stockTable(
         `<th>Mã</th><th class="num">Giá</th><th class="num">EMA/WMA</th><th class="num stk-col-opt">Thanh khoản (tỷ/${svc.freq === 'W' ? 'tuần' : 'phiên'})</th>
          <th class="num stk-col-opt">So với đỉnh 1 năm</th><th class="num">Số CP gợi ý</th><th class="num">Tiền</th><th>Kết luận</th><th></th>`, rows)
@@ -365,16 +389,16 @@ function renderBookHtml(data, svc) {
   const positions = [...bk.positions].sort((a, b) =>
     BOOK_ACTIONS[a.action].rank - BOOK_ACTIONS[b.action].rank || a.buy_date.localeCompare(b.buy_date));
   const totalPct = bk.capital ? (bk.total / bk.capital - 1) * 100 : null;
-  const stockPct = bk.total ? bk.value / bk.total * 100 : 0;
+  const stockPct = bk.total ? bk.value / bk.total * 100 : null;
 
   const rows = positions.map(p => {
     const act = BOOK_ACTIONS[p.action];
-    const label = p.action === 'sell' ? 'BÁN phiên tới' : act.text;
+    const label = p.action === 'sell' ? `BÁN ${svc.freq === 'W' ? 'tuần tới' : 'phiên tới'}` : act.text;
     const tip = p.action === 'sell' || p.action === 'stop' ? ` title="Bán ${next}"` : '';
     return `<tr>
       <td class="stk-ticker" title="Mua ngày ${fmtDateVi(p.buy_date)} · ${fmtNum(p.qty)} cổ phiếu">${escapeHtml(p.ticker)}</td>
       <td class="stk-col-opt">${fmtDateVi(p.buy_date)}</td>
-      <td class="num stk-col-opt">${fmtNum(p.qty)}</td>
+      <td class="num stk-col-opt"${p.orig ? ` title="Lúc mua ${fmtNum(p.orig.qty)} CP giá ${fmtNum(p.orig.buy_price)}, đã cộng cổ phiếu thưởng"` : ''}>${fmtNum(p.qty)}${p.orig ? ' <span class="stk-dim">*</span>' : ''}</td>
       <td class="num">${fmtNum(p.buy_price)}</td>
       <td class="num">${fmtNum(p.price)}</td>
       <td class="num stk-col-opt">${fmtMoney(p.value)}</td>
@@ -417,17 +441,18 @@ function renderBookHtml(data, svc) {
       <div class="kpi-card">
         <span class="kpi-title">Cổ phiếu / Tiền mặt</span>
         <span class="kpi-value">${fmtMoney(bk.value)} / ${fmtMoney(bk.cash)}</span>
-        <span class="stk-sub">${fmtNum(stockPct, 0)}% đang trong cổ phiếu</span>
+        <span class="stk-sub">${stockPct === null ? '—' : fmtNum(stockPct, 0) + '%'} đang trong cổ phiếu</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-title">Lãi/lỗ đang mở · đã chốt</span>
         <span class="kpi-value"><span class="${signCls(bk.openPl)}">${fmtMoney(bk.openPl, true)}</span> · <span class="${signCls(bk.realized)}">${fmtMoney(bk.realized, true)}</span></span>
-        <span class="stk-sub">${bk.closed.length} lệnh đã chốt</span>
+        <span class="stk-sub">${bk.closed.length} lệnh đã chốt${bk.divPaid ? ` · cổ tức <span class="positive">${fmtMoney(bk.divPaid, true)}</span>` : ''}</span>
       </div>
     </div>
 
     <div class="chart-panel">
       <h2 class="panel-title">Đang giữ (${bk.tickers.size}/${svc.max_positions})</h2>
+      ${weekWarnHtml(data, svc)}
       ${positions.length ? stockTable(
         `<th>Mã</th><th class="stk-col-opt">Ngày mua</th><th class="num stk-col-opt">Số CP</th><th class="num">Giá mua</th><th class="num">Giá hiện tại</th>
          <th class="num stk-col-opt">Giá trị</th><th class="num">Lãi/lỗ</th><th class="num">Lãi/lỗ (tiền)</th><th class="num stk-col-opt">EMA/WMA</th>
@@ -436,11 +461,40 @@ function renderBookHtml(data, svc) {
              <button class="btn btn-secondary" onclick="switchStockSidebarTab('signals')">Xem gợi ý mua</button></div>`}
     </div>
 
+    ${bookEventsHtml(data, bk)}
+
     ${closedRows ? `<div class="chart-panel">
       <h2 class="panel-title">Đã chốt</h2>
       ${stockTable(`<th>Mã</th><th>Ngày mua</th><th>Ngày bán</th><th class="num">Số CP</th><th class="num">Giá mua</th>
         <th class="num">Giá bán</th><th class="num">Lãi/lỗ</th><th class="num">Lãi/lỗ (tiền)</th><th></th>`, closedRows)}
     </div>` : ''}`;
+}
+
+// Cổ tức tiền + cổ phiếu thưởng đã tự điều chỉnh, và sự kiện anh cần tự xử lý (quyền mua, không đọc được tỷ lệ)
+function bookEventsHtml(data, bk) {
+  const ev = data.book_events || {};
+  const notes = (ev.notices || []).filter(n => bk.tickers.has(n.ticker)).map(n => n.kind === 'rights'
+    ? `<div class="stk-alert info"><b>${escapeHtml(n.ticker)}</b> phát hành thêm cho cổ đông hiện hữu, ngày không hưởng quyền ${fmtDateVi(n.ex_date)}: ${escapeHtml(n.note)}. Nếu anh đăng ký mua thì ghi thêm một lệnh mua.</div>`
+    : `<div class="stk-alert warn"><b>${escapeHtml(n.ticker)}</b>: chưa đọc được tỷ lệ của sự kiện "${escapeHtml(n.note)}" (${fmtDateVi(n.ex_date)}). Anh kiểm tra rồi tự sửa số cổ phiếu nếu cần.</div>`).join('');
+  const missing = bk.positions.length && !ev.fetched_at
+    ? '<div class="stk-alert info">Chưa tải lịch cổ tức: bấm <b>Cập nhật giá</b> để tự điều chỉnh cổ tức, cổ phiếu thưởng.</div>' : '';
+  const rows = [];
+  bk.positions.concat(bk.closed).forEach(p => (p.adj || []).forEach(a => {
+    if (a.kind === 'stock') rows.push({ date: a.ex_date, ticker: p.ticker, what: `Cổ phiếu thưởng / cổ tức cổ phiếu ${a.ratio.replace('.', ',')}`,
+      value: `+${fmtNum(a.added)} CP`, status: 'Đã cộng' });
+  }));
+  bk.dividends.forEach(d => rows.push({ date: d.ex_date, ticker: d.ticker,
+    what: `Cổ tức tiền ${fmtNum(d.per_share)} đ/CP × ${fmtNum(d.qty)} CP, trừ 5% thuế`,
+    value: `<span class="positive">${fmtMoney(d.amount, true)}</span>`,
+    status: d.paid ? `Đã trả ${fmtDateVi(d.pay_date)}` : (d.pay_date ? `Trả ngày ${fmtDateVi(d.pay_date)}` : 'Chưa có ngày trả') }));
+  rows.sort((a, b) => b.date.localeCompare(a.date));
+  const table = rows.length ? `<div class="chart-panel">
+      <h2 class="panel-title">Cổ tức và cổ phiếu thưởng</h2>
+      ${stockTable('<th>Ngày không hưởng quyền</th><th>Mã</th><th>Nội dung</th><th class="num">Nhận</th><th>Trạng thái</th>',
+        rows.map(r => `<tr><td>${fmtDateVi(r.date)}</td><td class="stk-ticker">${escapeHtml(r.ticker)}</td><td>${r.what}</td>
+          <td class="num">${r.value}</td><td>${r.status}</td></tr>`).join(''))}
+    </div>` : '';
+  return notes + missing + table;
 }
 
 // ---------------------------------------------------------------- tab Mô phỏng (backtest)
@@ -470,7 +524,7 @@ function renderSimHtml(data, svc) {
     row('Tỉ lệ thắng', k => `<td class="num">${fmtNum(st(k).win_pct, 1)}%</td>`),
     row('Lãi TB thắng / lỗ TB thua', k => `<td class="num"><span class="positive">${pct(st(k).avg_win_pct)}</span> / <span class="negative">${pct(st(k).avg_loss_pct)}</span></td>`),
     row('Lãi TB mỗi lệnh', k => cell(st(k).avg_trade_pct, pct(st(k).avg_trade_pct))),
-    row('Giữ trung vị', k => `<td class="num">${fmtNum(st(k).median_hold_days)} ngày</td>`),
+    row('Giữ trung vị', k => `<td class="num">${fmtNum(st(k).median_hold_days)} phiên</td>`),
     row('Vốn trong cổ phiếu (TB)', k => `<td class="num">${fmtNum(st(k).exposure_pct, 0)}%</td>`)
   ].join('');
 
@@ -524,6 +578,7 @@ function renderSimHtml(data, svc) {
 
     <div class="chart-panel">
       <h2 class="panel-title">Danh mục mô phỏng · ${escapeHtml(STOCK_SERVICE_NAMES[svc.key] || svc.name)} (${positions.length}/${svc.max_positions})</h2>
+      ${weekWarnHtml(data, svc)}
       <div class="stk-sim-line">Tổng ${fmtNum(svc.equity_ty, 3)} tỷ · cổ phiếu ${fmtNum(svc.stock_ty, 3)} · tiền mặt ${fmtNum(svc.cash_ty, 3)}</div>
       ${positions.length ? stockTable(
         `<th>Mã</th><th class="stk-col-opt">Ngày mua</th><th class="num">Giá mua</th><th class="num">Giá hiện tại</th><th class="num">Giá trị (tr)</th>
@@ -586,7 +641,7 @@ async function stockBookPost(payload) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Máy chủ trả lỗi ${res.status}`);
-  if (stockData.live) stockData.live.book = data.book;
+  if (stockData.live) { stockData.live.book = data.book; if (data.book_events) stockData.live.book_events = data.book_events; }
   return data.book;
 }
 
@@ -646,8 +701,11 @@ function openStockEdit(id) {
   const bk = stockBook(data, svc);
   const p = bk.positions.find(x => x.id === id);
   if (!p) return;
+  // Đã có cổ phiếu thưởng: sửa số lúc mua, app tự cộng lại cổ tức
+  const o = p.orig || p;
   openStockModal({ mode: 'edit', id, ticker: p.ticker, title: `Sửa lệnh mua ${p.ticker}`, submit: 'Lưu',
-                   date: p.buy_date, price: p.buy_price, qty: p.qty, bk, editing: p });
+                   date: p.buy_date, price: o.buy_price, qty: o.qty, bk, editing: p,
+                   hint: p.orig ? `Nhập số lúc mua. Sau cổ phiếu thưởng đang là ${fmtNum(p.qty)} CP giá ${fmtNum(p.buy_price)}, app sẽ tự tính lại.` : undefined });
 }
 
 function openStockSell(id) {

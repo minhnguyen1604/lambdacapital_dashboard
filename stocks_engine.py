@@ -60,7 +60,9 @@ def service(key, name, pair, tf, kw, U):
     O = T[T.exit.isna()].copy()
     O['val'] = O.cost * (1 + O.ret)
     O['pl'] = O.val - O.cost
-    before = E[E.index < f'{last.year}-01-01']
+    # Khung tuần: nhãn nến là thứ 2 nhưng giá là phiên cuối tuần -> xếp vào năm theo thứ 6 của tuần đó
+    when = E.index + T_.pd.Timedelta(days=4) if tf.freq == 'W' else E.index
+    before = E[when < T_.pd.Timestamp(f'{when[-1].year}-01-01')]
     ytd = E.iloc[-1] / before.iloc[-1] - 1 if len(before) else None
 
     UP, DN = tf.signals(fast, slow)
@@ -107,12 +109,12 @@ def service(key, name, pair, tf, kw, U):
     S = T_.summary(tf, E, T, X)
     C = T[T.exit.notna()]
     yearly = {}
-    for y in sorted(set(E.index.year)):
-        prev = E[E.index.year < y]
+    for y in sorted(set(when.year)):
+        prev = E[when.year < y]
         base = prev.iloc[-1] if len(prev) else E.iloc[0]
-        yearly[str(y)] = num((E[E.index.year == y].iloc[-1] / base - 1) * 100, 2)
+        yearly[str(y)] = num((E[when.year == y].iloc[-1] / base - 1) * 100, 2)
     stats = dict(
-        cagr_pct=num(S['CAGR'], 2), mdd_pct=num(S['MDD'], 2), trades=int(len(C)), trades_per_year=num(S['Lệnh_năm'], 1),
+        cagr_pct=num(S['CAGR'], 2), mdd_pct=num(S['MDD'], 2), trades=int(len(C)), trades_per_year=num(S['Lệnh_năm'] * len(C) / len(T), 1) if len(T) else None,   # chỉ lệnh đã đóng
         win_pct=num(S['Thắng'], 1), rr=num(S['RR'], 2), avg_trade_pct=num(S['TB_lệnh'], 2),
         avg_win_pct=num(C.ret[C.ret > 0].mean() * 100, 2), avg_loss_pct=num(C.ret[C.ret <= 0].mean() * 100, 2),
         median_hold_days=num(S['Phiên_giữ_TV'], 0), exposure_pct=num(S['Vốn_trong_CP'], 1), yearly=yearly,

@@ -43,6 +43,7 @@ lambdacapital/
 ├── summary.js     # Tab Tổng quan: tiền lãi từ các tài khoản thật theo ngày / tuần / tháng
 ├── calendar_api.py # Tải lịch từ Forex Factory (file công khai), lưu tạm calendar_cache.json
 ├── stocks_api.py  # Cổ phiếu: lưu tạm kết quả, nút Cập nhật giá, danh mục thật
+├── stocks_events.py # Cổ phiếu: lịch cổ tức VNDirect, tự cộng cổ phiếu thưởng / cổ tức tiền vào danh mục thật
 ├── stocks_engine.py # Cổ phiếu: chạy code quant-trading, trả JSON
 ├── package.json   # Package manifest (includes server commands)
 └── README.md      # Project documentation

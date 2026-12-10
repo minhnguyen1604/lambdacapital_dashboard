@@ -4,8 +4,9 @@
 // của stocks.js: nfVi, fmtNum, fmtSigned, signCls, fmtDateVi.
 
 const ACC_WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-// Giờ server MT5 của FTMO / The5ers (UTC+2, mùa hè UTC+3): ngày của lệnh và "hôm nay" tính theo giờ này
-const ACC_SERVER_TZ = 'Europe/Athens';
+// Giờ server MT5 của FTMO / The5ers = giờ New York + 7 (UTC+2, mùa hè UTC+3, đổi giờ theo lịch Mỹ):
+// ngày của lệnh và "hôm nay" tính theo giờ này
+const ACC_NY_TZ = 'America/New_York';
 const ACC_SQN = [[5, 'Rất hiếm'], [3, 'Xuất sắc'], [2.5, 'Rất tốt'], [2, 'Tốt'], [1.6, 'Trung bình'], [-Infinity, 'Yếu']];
 const ACC_GREEN = '#059669', ACC_RED = '#e11d48';
 
@@ -20,7 +21,11 @@ function fmtUsd(v, signed = false, digits = 2) {
   if (v < 0 && Math.abs(v) >= 0.5 * Math.pow(10, -digits)) return '\u2212' + s;
   return (signed && v > 0 ? '+' : '') + s;
 }
-function accPct(v, digits = 1) { return v === null || !isFinite(v) ? '—' : nfVi(digits).format(v) + '%'; }
+function accPct(v, digits = 1) {
+  if (v === null || !isFinite(v)) return '—';
+  const r = +v.toFixed(digits);
+  return nfVi(digits).format(r === 0 ? 0 : r) + '%';     // không hiện "−0,0%"
+}
 function accHold(sec) {
   if (!sec || !isFinite(sec) || sec <= 0) return '—';
   const h = sec / 3600;
@@ -33,7 +38,14 @@ function accDays(ms) {
 }
 function accTime(t) { return t.close_time || t.date || ''; }
 function accDate(s) { return new Date(String(s).replace(' ', 'T')); }
-function accToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: ACC_SERVER_TZ }).format(new Date()); }
+// Bây giờ theo giờ server, cùng dạng với close_time ('YYYY-MM-DD HH:MM:SS')
+function accNowServer() {
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: ACC_NY_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = +x.value; });
+  return new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour + 7, p.minute, p.second)).toISOString().slice(0, 19).replace('T', ' ');
+}
+function accToday() { return accNowServer().slice(0, 10); }
 function accSorted(trades) { return trades.slice().sort((a, b) => accTime(a).localeCompare(accTime(b))); }
 function accDir(t) { return String(t.direction || '').toUpperCase() === 'BUY' ? 'Mua' : 'Bán'; }
 
@@ -131,7 +143,7 @@ function accUnderwater(startBal, trades, active) {
     }
   });
   if (since !== null && trades.length) {
-    const end = active ? Date.now() : accDate(accTime(trades[trades.length - 1])).getTime();
+    const end = accDate(active ? accNowServer() : accTime(trades[trades.length - 1])).getTime();
     longest = Math.max(longest, end - since);
   }
   return longest;
@@ -139,7 +151,7 @@ function accUnderwater(startBal, trades, active) {
 
 function accMetricsHtml(acc, trades, startBal) {
   if (!trades.length) return `<div class="acc-none">Không có lệnh trong khoảng thời gian này</div>`;
-  const s = calculateKPIs(acc.capital, trades);
+  const s = calculateKPIs(startBal, trades);     // sụt giảm % tính từ số dư đầu kỳ đang lọc
   const n = s.totalTrades;
   const pf = s.profitFactor === Infinity ? '∞' : fmtNum(s.profitFactor, 2);
   const sqn = s.sqnScore && s.sqnText !== 'N/A'
@@ -165,7 +177,7 @@ function accMetricsHtml(acc, trades, startBal) {
     ])}
     ${group('Chất lượng hệ', [
       row('SQN', sqn, 'System Quality Number (Van Tharp), tính trên tối đa 100 lệnh'),
-      row('Sharpe (theo lệnh)', n > 1 && s.sharpeRatio > 0 ? fmtNum(s.sharpeRatio, 2) : '—'),
+      row('Sharpe (theo lệnh)', n > 1 && s.sharpeRatio !== 0 ? fmtNum(s.sharpeRatio, 2) : '—'),
       row('Kelly', fmtSigned(s.kellyPercent, 1, '%'), 'Tỷ lệ vốn tối ưu mỗi lệnh theo công thức Kelly'),
       row('Giữ lệnh TB', accHold(s.avgDuration)),
       row('Giữ lệnh thắng / thua', s.holdRatio > 0 ? `${fmtNum(s.holdRatio, 2)} lần` : '—', 'Thời gian giữ lệnh thắng so với lệnh thua'),
