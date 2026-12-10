@@ -7,7 +7,8 @@
   để cập nhật analysis/vnindex_daily.csv. update_status() cho biết tiến độ.
 
 - Danh mục thật (mã anh tự mua từ tab Tín hiệu): get_book() / book_action(), lưu ở stocks_book.json
-  (không đưa lên git). Mỗi hệ (D, W) một danh mục riêng: vốn, vị thế đang giữ, lệnh đã chốt.
+  (không đưa lên git). Mỗi hệ (D, W) một danh mục riêng: vốn, vị thế đang giữ, lệnh đã chốt, cổ tức tiền.
+  Cổ tức / cổ phiếu thưởng tự điều chỉnh theo lịch sự kiện (stocks_events.py), tải lúc "Cập nhật giá".
 
 Đổi thư mục quant-trading bằng biến môi trường QUANT_TRADING_DIR.
 """
@@ -23,6 +24,8 @@ import urllib.parse
 import urllib.request
 import uuid
 from pathlib import Path
+
+import stocks_events
 
 QUANT_DIR = Path(os.environ.get('QUANT_TRADING_DIR', r'D:\quant-trading'))
 HERE = Path(__file__).resolve().parent
@@ -156,7 +159,9 @@ def _run_update():
         _set(stage='Tính lại tín hiệu')
         with _status_lock:
             _status['running'] = False   # cho phép get_state tính bản mới
-        get_state()
+        state = get_state()
+        _set(stage='Tải lịch cổ tức')
+        update_events(state.get('universe') or [])
         _set(stage='Xong')
     except Exception as e:  # noqa: BLE001 - báo mọi lỗi lên giao diện
         _set(error=str(e) or type(e).__name__)
@@ -248,22 +253,59 @@ def _run_daily_update():
 
 
 # ---------------------------------------------------------------- danh mục thật
-_book_lock = threading.Lock()
+_book_lock = threading.RLock()
 SERVICE_KEYS = ('D', 'W')
 
 
 def _empty_book():
-    return {k: {'capital': None, 'positions': [], 'closed': []} for k in SERVICE_KEYS}
+    return {k: {'capital': None, 'positions': [], 'closed': [], 'dividends': []} for k in SERVICE_KEYS}
+
+
+def _today_vn():
+    return dt.datetime.now(VN_TZ).date().isoformat()
 
 
 def get_book():
+    """Danh mục đã áp cổ tức / cổ phiếu thưởng tới hôm nay (lưu lại nếu có điều chỉnh mới)."""
+    with _book_lock:
+        try:
+            book = json.loads(BOOK_FILE.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return _empty_book()
+        for k in SERVICE_KEYS:
+            book.setdefault(k, {'capital': None, 'positions': [], 'closed': []})
+            book[k].setdefault('dividends', [])
+        if stocks_events.apply(book, stocks_events.load().get('events') or [], _today_vn()):
+            _save_book(book)
+        return book
+
+
+def book_events():
+    """Thời điểm tải lịch cổ tức + các sự kiện anh cần tự xử lý (quyền mua, không đọc được tỷ lệ)."""
+    ev = stocks_events.load()
+    return {'fetched_at': ev.get('fetched_at'),
+            'notices': stocks_events.notices(get_book(), ev.get('events') or [], _today_vn())}
+
+
+def update_events(universe):
+    """Tải lịch cổ tức cho mọi mã hệ theo dõi (+ mã đang có trong danh mục). Lỗi mạng thì giữ bản cũ."""
+    book = get_book()
+    tickers, dates = set(universe), []
+    for b in book.values():
+        for item in b.get('positions', []) + b.get('closed', []):
+            tickers.add(item['ticker'])
+            dates.append(item['buy_date'])
+    since = min(dates + [(dt.date.fromisoformat(_today_vn()) - dt.timedelta(days=365)).isoformat()])
     try:
-        book = json.loads(BOOK_FILE.read_text(encoding='utf-8'))
-    except (OSError, ValueError):
-        return _empty_book()
-    for k in SERVICE_KEYS:
-        book.setdefault(k, {'capital': None, 'positions': [], 'closed': []})
-    return book
+        stocks_events.refresh(tickers, since)
+    except Exception as e:  # noqa: BLE001 - không làm hỏng cả lần cập nhật giá
+        print(f'[Cổ phiếu] Không tải được lịch cổ tức: {e}')
+        return
+    get_book()      # áp ngay các sự kiện mới
+
+
+def _drop_dividends(b, lot_id):
+    b['dividends'] = [d for d in b.get('dividends', []) if d.get('lot') != lot_id]
 
 
 def _save_book(book):
@@ -319,9 +361,13 @@ def book_action(p: dict) -> dict:
                                    'buy_price': _pos_num(p.get('price'), 'Giá mua'),
                                    'qty': _pos_num(p.get('qty'), 'Số cổ phiếu', integer=True)})
         elif action == 'edit':
+            # Sửa = sửa số gốc lúc mua; cổ tức / cổ phiếu thưởng tính lại từ đầu
             pos = _find(b['positions'], p.get('id'))
             pos.update(buy_date=_date(p.get('date')), buy_price=_pos_num(p.get('price'), 'Giá mua'),
                        qty=_pos_num(p.get('qty'), 'Số cổ phiếu', integer=True))
+            pos.pop('orig', None)
+            pos.pop('adj', None)
+            _drop_dividends(b, pos['id'])
         elif action == 'sell':
             pos = _find(b['positions'], p.get('id'))
             qty = _pos_num(p.get('qty'), 'Số cổ phiếu bán', integer=True)
@@ -332,15 +378,18 @@ def book_action(p: dict) -> dict:
                 raise StocksError('Ngày bán không được trước ngày mua.')
             b['closed'].append({'id': uuid.uuid4().hex[:10], 'ticker': pos['ticker'], 'buy_date': pos['buy_date'],
                                 'buy_price': pos['buy_price'], 'qty': qty, 'sell_date': sell_date,
-                                'sell_price': _pos_num(p.get('price'), 'Giá bán')})
+                                'sell_price': _pos_num(p.get('price'), 'Giá bán'),
+                                'adj': [dict(a) for a in pos.get('adj', [])]})   # cổ tức đã tính thì không tính lại
             pos['qty'] -= qty
             if pos['qty'] == 0:
                 b['positions'].remove(pos)
         elif action == 'delete':
             items = b['closed'] if p.get('kind') == 'closed' else b['positions']
             items.remove(_find(items, p.get('id')))
+            _drop_dividends(b, p.get('id'))
         else:
             raise StocksError('Thao tác không hợp lệ.')
+        stocks_events.apply(book, stocks_events.load().get('events') or [], _today_vn())
         _save_book(book)
         return book
 

@@ -33,14 +33,22 @@ const FALLBACK_FOREX_ACCOUNTS = [];
 
 let FOREX_ACCOUNTS = [];
 
-// System current date (hardcoded to June 9, 2026 to match the user's screenshot context)
-const SYSTEM_DATE = new Date();
-
 let currentAccountId = null;
 let activeView = 'forex-account'; // 'forex-account', 'stock' (stocks.js), 'summary'
 let currentAccountTrades = [];
 let dateRangeStart = null; // null = no start constraint
 let dateRangeEnd = null;   // null = no end constraint
+
+// Ngày theo giờ máy dạng 'YYYY-MM-DD'
+function localIso(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+// Ngày 'YYYY-MM-DD' của lệnh có nằm trong khoảng đang lọc không (so theo ngày, cả 2 đầu đều tính)
+function inDateRange(iso) {
+  if (!dateRangeStart && !dateRangeEnd) return true;
+  if (!iso) return false;
+  return !(dateRangeStart && iso < localIso(dateRangeStart)) && !(dateRangeEnd && iso > localIso(dateRangeEnd));
+}
 
 // --- App Initializer ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -380,7 +388,7 @@ async function renderApp() {
 
 function initDateRangePanel() {
   // Set default max for end to today
-  const today = SYSTEM_DATE.toISOString().split('T')[0];
+  const today = localIso(new Date());
   const startEl = document.getElementById('date-range-start');
   const endEl = document.getElementById('date-range-end');
   if (startEl) startEl.max = today;
@@ -410,8 +418,9 @@ document.addEventListener('click', (e) => {
 
 function applyDatePreset(preset, event) {
   event.stopPropagation();
-  const today = new Date(SYSTEM_DATE);
-  const todayStr = today.toISOString().split('T')[0];
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const todayStr = localIso(today);
   const startEl = document.getElementById('date-range-start');
   const endEl = document.getElementById('date-range-end');
   
@@ -426,14 +435,15 @@ function applyDatePreset(preset, event) {
     if (endEl) endEl.value = todayStr;
   } else {
     if (endEl) endEl.value = todayStr;
-    dateRangeEnd = today;
+    dateRangeEnd = new Date(today);
+    dateRangeEnd.setHours(23, 59, 59, 999);
     const start = new Date(today);
     if (preset === '1m') start.setMonth(start.getMonth() - 1);
     else if (preset === '3m') start.setMonth(start.getMonth() - 3);
     else if (preset === '6m') start.setMonth(start.getMonth() - 6);
     else if (preset === 'ytd') start.setMonth(0, 1);
     dateRangeStart = start;
-    if (startEl) startEl.value = start.toISOString().split('T')[0];
+    if (startEl) startEl.value = localIso(start);
   }
   
   updateDateRangeDisplay();
@@ -444,7 +454,7 @@ function onDateRangeChange() {
   const startEl = document.getElementById('date-range-start');
   const endEl = document.getElementById('date-range-end');
   dateRangeStart = startEl && startEl.value ? new Date(startEl.value + 'T00:00:00') : null;
-  dateRangeEnd = endEl && endEl.value ? new Date(endEl.value + 'T23:59:59') : null;
+  dateRangeEnd = endEl && endEl.value ? new Date(endEl.value + 'T23:59:59.999') : null;
   
   // Clear preset active states when manually selecting dates
   document.querySelectorAll('.date-preset-btn').forEach(b => b.classList.remove('active'));
@@ -478,16 +488,7 @@ function renderAppFiltered() {
   if (!config) return;   // chua co tai khoan nao (chua dan token): khong co gi de loc
   
   // Filter trades by date range
-  let filteredTrades = currentAccountTrades;
-  if (dateRangeStart || dateRangeEnd) {
-    filteredTrades = currentAccountTrades.filter(t => {
-      if (!t.date) return false;
-      const d = new Date(t.date);
-      if (dateRangeStart && d < dateRangeStart) return false;
-      if (dateRangeEnd && d > dateRangeEnd) return false;
-      return true;
-    });
-  }
+  const filteredTrades = currentAccountTrades.filter(t => inDateRange(t.date));
   
   // The theo luat quy + lich: moi lenh; duong von, chi so, lich su lenh: theo khoang dang loc (forex_account.js)
   renderAccountView(currentAccountTrades, filteredTrades);

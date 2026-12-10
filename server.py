@@ -428,6 +428,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             meta['vnindex'] = state.get('vnindex')
         else:
             meta['book'] = stocks_api.get_book()
+            meta['book_events'] = stocks_api.book_events()
             meta['costs'] = state.get('costs')
         meta['services'] = services
         return meta
@@ -446,7 +447,8 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
         try:
             length = int(self.headers.get('Content-Length') or 0)
             payload = json.loads(self.rfile.read(length).decode('utf-8') or '{}')
-            self.send_json({'book': stocks_api.book_action(payload)})
+            book = stocks_api.book_action(payload)
+            self.send_json({'book': book, 'book_events': stocks_api.book_events()})
         except stocks_api.StocksError as e:
             self.send_json({'error': str(e)}, status=400)
         except Exception as e:

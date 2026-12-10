@@ -20,7 +20,8 @@ import re
 import sqlite3
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from ftmo_api import JWT_RE, size_label, token_seconds_left
 
@@ -358,6 +359,22 @@ def list_accounts(db_file=DB_THE5ERS) -> list[dict]:
     return out
 
 
+# The5ers luu gio UTC; dashboard tinh ngay theo gio server MT5 (giong FTMO) nen doi khi tra ra.
+# Gio server = gio New York + 7 (UTC+2, mua he UTC+3, doi gio theo lich My): 17h New York = 0h server.
+NEW_YORK = ZoneInfo('America/New_York')
+
+
+def to_server_time(v):
+    """'2026-10-14 21:30:00' (UTC) -> '2026-10-15 00:30:00' (gio server)."""
+    if not v:
+        return v
+    try:
+        t = datetime.strptime(v, '%Y-%m-%d %H:%M:%S').replace(tzinfo=timezone.utc)
+    except ValueError:
+        return v
+    return (t.astimezone(NEW_YORK).replace(tzinfo=None) + timedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S')
+
+
 def get_trades(ts_account, db_file=DB_THE5ERS) -> list[dict]:
     if not os.path.exists(db_file):
         return []
@@ -367,21 +384,25 @@ def get_trades(ts_account, db_file=DB_THE5ERS) -> list[dict]:
         ORDER BY close_time ASC, trade_id ASC
     """, (str(ts_account),)).fetchall()
     conn.close()
-    return [{
-        'id': int(r['trade_id']) if str(r['trade_id']).isdigit() else r['trade_id'],
-        'date': (r['close_time'] or r['open_time'] or '').split(' ')[0] or None,
-        'open_time': r['open_time'],
-        'close_time': r['close_time'],
-        'symbol': r['symbol'],
-        'direction': r['type'] or 'BUY',
-        'volume': r['volume'],
-        'open_price': r['open_price'],
-        'close_price': r['close_price'],
-        'pips': r['pips'],
-        'amount': r['net_profit'] or 0.0,
-        'rr': r['rr'] if r['rr'] is not None else 2.0,
-        'duration': r['duration'] or 0,
-    } for r in rows]
+    out = []
+    for r in rows:
+        open_time, close_time = to_server_time(r['open_time']), to_server_time(r['close_time'])
+        out.append({
+            'id': int(r['trade_id']) if str(r['trade_id']).isdigit() else r['trade_id'],
+            'date': (close_time or open_time or '').split(' ')[0] or None,
+            'open_time': open_time,
+            'close_time': close_time,
+            'symbol': r['symbol'],
+            'direction': r['type'] or 'BUY',
+            'volume': r['volume'],
+            'open_price': r['open_price'],
+            'close_price': r['close_price'],
+            'pips': r['pips'],
+            'amount': r['net_profit'] or 0.0,
+            'rr': r['rr'] if r['rr'] is not None else 2.0,
+            'duration': r['duration'] or 0,
+        })
+    return out
 
 
 # --------------------------------------------------------------------------- #

@@ -52,11 +52,7 @@ function setSumPeriod(key) {
 }
 
 // ---------------------------------------------------------------- ngày, kỳ
-function sumInRange(t) {
-  if (!dateRangeStart && !dateRangeEnd) return true;
-  const d = new Date(t.date);
-  return !(dateRangeStart && d < dateRangeStart) && !(dateRangeEnd && d > dateRangeEnd);
-}
+function sumInRange(t) { return inDateRange(t.date); }
 function sumIsoAdd(iso, n) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
